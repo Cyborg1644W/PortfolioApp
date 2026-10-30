@@ -1,0 +1,1 @@
+export default function ViewHeading({index,title,text}) {return <div className="view-heading"><span className="eyebrow">{index} / {['IDENTITY','WORK','FOUNDATIONS','CONTACT'][Number(index)-1]}</span><h1>{title}</h1><p>{text}</p></div>}
