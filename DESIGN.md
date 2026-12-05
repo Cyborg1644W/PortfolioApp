@@ -6,88 +6,122 @@
 3. Recognition beats reading: app icons, device frames and real UI are understood instantly.
 4. One primary action per screen.
 5. Honesty reads as trust: keep labels like "Bootcamp capstone · 2025".
-6. The page ends on the easiest possible way to contact me.
+6. Contact is one tap away from every view.
+7. Home must show identity AND all three projects with zero navigation (recruiters skim).
 
-## Identity: the page is monochrome, colour belongs to the work
-UI chrome is neutral. Each project supplies its own colour (project.color), sampled from its icon
-(pick the most saturated dominant colour; tell me if it's muddy). No site-wide accent colour.
-Choose onColor (light or dark text) per project to pass WCAG AA 4.5:1.
-If no icon exists yet, use a neutral placeholder colour and mark it TODO.
+## Identity: monochrome page, colour belongs to the work
+UI chrome is neutral. Each project supplies its colour (project.color), sampled from its icon
+(most saturated dominant colour; tell me if it's muddy). No site-wide accent colour.
+Choose onColor (light/dark text) per project to pass WCAG AA 4.5:1. No icon yet = neutral placeholder + TODO.
 
 ## Tokens (CSS variables in src/styles.css; Tailwind theme reads them)
 Light: --bg #F5F5F2  --surface #FFFFFF  --ink #111111  --muted #5C5C56  --line #E1E1DA
 Dark:  --bg #0E0E0D  --surface #171716  --ink #F2F2EE  --muted #A3A39B  --line #2A2A27
-Default follows prefers-color-scheme; the toggle persists the choice. Verify AA on every text/background pair.
+Default follows prefers-color-scheme; the toggle persists. Verify AA on every text/background pair.
 Primary button: ink fill, bg-coloured text, 52px tall, 14px radius. Secondary: 1px ink outline.
-Links: underlined, 2px thickness, 4px offset. Focus ring: 2px ink + 2px offset (white on dark panels).
-Radius: project panels 32px, cards 20px, media 14px, app icons ~22% squircle.
+Links: underlined, 2px thickness, 4px offset. Focus ring: 2px ink + 2px offset (white on colour panels).
+Radius: project panels 28px, cards 20px, media 14px, app icons ~22% squircle.
 Shadows: none, except media on panels: 0 24px 48px -24px rgb(0 0 0 / .35).
 
-## Type (self-host via Fontsource; remove the Google Fonts request)
-Display: Bricolage Grotesque variable, weight 700, tracking -0.035em.
-Body: Instrument Sans 400/500/700, 17px / 1.6, max 62ch.
-Mono (stack chips only): JetBrains Mono, 12px.
-Name: clamp(3.75rem, 13vw, 10.5rem) / 0.88, two lines.
-Section titles: clamp(2.25rem, 6vw, 4.5rem) / 1.
-Nothing under 14px except mono chips. No all-caps microtext labels.
+## Type
+Display: Bricolage Grotesque variable, 700, tracking -0.035em. Body: Instrument Sans 17px / 1.6, max 62ch.
+Mono (stack chips only): JetBrains Mono 12px. Nothing under 14px except mono chips. No all-caps microtext.
+Name: clamp(3.5rem, 7.2vw, 7rem) / 0.9, two lines. View titles: clamp(2.25rem, 5vw, 4rem) / 1.
 
-## Layout
-One scrolling page with anchors #work, #about, #contact.
-Container 1240px; side padding 20px mobile, 48px desktop. Section spacing clamp(80px, 12vw, 168px).
+## Routes (hash-based, no server config)
+#/                    Home
+#/<project-slug>      Project view (slugs from data.js)
+#/about               About
+#/contact             Opens the Contact sheet over the current view (over Home if opened directly)
+Unknown routes go to Home. Redirect old hashes: #identity > #/, #work > #/, #foundations > #/about, #contact > #/contact.
 
-### Header
-Sticky, solid --bg, bottom border appears after scroll. No blur. Remove the floating dock.
-Left: "Reindel Andrada" wordmark in the display font (no avatar circle).
-Right: Work, About, Contact + theme toggle. Highlight the current section while scrolling.
-Mobile: wordmark, toggle, menu button opening a full-screen sheet (focus trap, Esc closes).
+## App shell
+Desktop header (72px, solid --bg, bottom border, no blur): left wordmark "Reindel Andrada" (display font, links Home);
+right: Work (Home), About, "Contact" (secondary button, opens sheet), theme toggle.
+Current view is marked with aria-current="page" and an underline.
 Keep the pull-cord toggle on desktop only as the one playful detail; on touch it is a plain button.
+Mobile: slim top bar (wordmark + theme toggle) and a fixed bottom tab bar with Work, About, Contact
+(48px+ targets, safe-area padding, solid background, labels always visible).
+No floating dock. Footer: none on desktop views; one line (name + year) at the end of About.
 
-### Hero
-Desktop: 7 cols text / 5 cols portrait. Mobile: portrait is an 88px rounded square beside the small line.
-- Small line: "Taguig, Philippines" + availability ONLY if data.js has it.
-- The name, then ONE sentence (max 22 words), then buttons.
-- Draft sentence // REVIEW: "I'm a computer science student at TUP in Taguig. I build machine
-  learning and app projects, and I'm studying AI security."
-- Buttons: primary "See my work". Then Email (mailto + copy), Resume (only if resume.pdf exists), GitHub as text links.
-- Portrait: public/assets/me.jpg, 4:5, 14px radius, natural, no filters, eager loading.
-  If missing: a large display-font monogram "RA" on --surface (not a grey box).
-- Project strip directly below: one tile per project (project colour fill, icon 56px, title, one-liner).
-  Each tile scrolls to its Work panel. Desktop: 3 across. Mobile: horizontal scroll-snap with the next tile peeking.
-- Mobile first screen (390x844) must show: name, sentence, primary button, top of the project strip.
+## Home
+Desktop grid: 5 cols identity (left) / 7 cols projects (right), vertically filling the space under the header.
+Must fit without scrolling at 1440x900 and 1280x720.
+Left column (top to bottom):
+- Portrait (4:5, 112px wide, 14px radius, natural, no filters, eager) beside a small line:
+  "Taguig, Philippines" (+ availability ONLY if data.js has it). If me.jpg is missing show a display-font monogram "RA" on --surface.
+- The name (two lines), then ONE sentence (max 22 words) // REVIEW:
+  "I'm a computer science student at TUP in Taguig. I build machine learning and app projects, and I'm studying AI security."
+- Buttons: primary "Get in touch" (opens the Contact sheet). Text links: Resume (only if resume.pdf exists), GitHub.
+Right column: three full-width colour rows (grid-rows-3, 16px gap, row min-height 168px, max 260px, radius 28px, padding 28px).
+Each row is one <a href="#/slug">: icon 56px, title (display, 2-2.75rem), one-liner (17px, max 2 lines),
+up to 3 stack chips, and a small arrow at the bottom right.
+Media peek on the right ~45% of the row, clipped by the row, varies by kind:
+  web = top of a browser frame with the cover image; mobile = top of 2 staggered phone frames from screens[];
+  vision = rounded frame with the cover image (video only inside the project view).
+Frames are CSS, not baked-in mockups. Hover/focus: row shifts 4px, media lifts 6px (300ms).
+Fallbacks: no icon = rounded square with the initial; no media = text takes the full row. No grey placeholder boxes.
+Mobile Home (390x844): top bar, portrait 72px + location line, name, sentence, full-width primary button,
+then three compact rows (112px: icon 56 + title + one-liner on one line + chevron, no media).
+The first screen must show name, sentence, button and the first project row. Further content scrolls normally.
 
-### Work
-Section title // REVIEW: "Things I've built". All three projects visible at once. No selector.
-Each project is a full-width colour panel (project.color): min-height 560px desktop,
-padding clamp(24px, 4vw, 56px), overflow hidden. The text column is always on the left (consistent scan line).
-Media varies by project.kind so the three panels do not look identical:
-- web: wide browser frame bleeding off the bottom-right of the panel, cover image inside.
-- mobile: 1-3 phone frames in a staggered row (centre one raised 24px), from screens[]. Frames are CSS, not baked-in mockups.
-- vision: looping muted video in a rounded frame (cover image if no video). Pause when off-screen; poster only under reduced motion.
+## Project view
+Desktop: the whole view is one colour panel (project.color, radius 28px, 8px inset from the edges), fits 1440x900.
+Top row inside the panel: "< All projects" (left); "< Previous project name" and "Next project name >" (right), order from data.js.
+Left 5 cols: icon 64px + context label ("Machine learning · Bootcamp capstone, 2025"), title (display, clamp 2.5-4.5rem),
+one-liner (20px: what it does and for whom), buttons (each ONLY if the link exists: GitHub, Live demo, Google Play via
+official badge from public/assets/badges/), then tabs: Overview | Technical | Security.
+- Overview: Problem / Purpose / Solution as three labelled rows.
+- Technical: languages, architecture, data structures (existing fields).
+- Security: security considerations, visibly labelled as considerations, separate from documented implemented behaviour.
+Tabs follow the WAI-ARIA tabs pattern (arrow keys, roles). Tab panel height stays stable to avoid layout jump.
+Right 7 cols: media area, varies by kind:
+  web = large browser frame with a gallery of screens[];
+  mobile = 1-3 phone frames (centre one raised 24px) with a gallery;
+  vision = looping muted video in a frame (cover image if no video), with a visible pause/play button,
+  paused off-screen, never autoplay under reduced motion.
+Gallery: thumbnails/dots + prev/next arrows, swipe on touch; alt text required; images lazy-loaded.
+Keyboard: Left/Right switch projects, Esc returns Home (ignore when focus is in a tab list or input).
+Mobile: back button + prev/next at the top, media first, then title, one-liner, buttons, a segmented tab control,
+tab content. Reading scroll is fine here.
+Height under 900px: the page scrolls normally; never shrink text below spec.
+
+## About view
+Desktop 6 / 6 cols, fits 1440x900 and 1280x720.
+Left: title "About", 2-3 short first-person paragraphs from data.js, tools as one line of text
+(Python, C++, Java, Mathematics; no skill bars), buttons: Resume (if it exists) and "Where I study".
+Right: Education as one entry card (surface); certificates as list rows with hairline dividers
+(title, issuer, year, link). More than 5 certificates: show 5 plus a "Show all" disclosure.
+"Where I study" opens a dialog with the lazy-loaded Leaflet map (school selector, recenter, attribution,
+keyboard operable, wheel zoom disabled). Footer line (name + year) at the end.
+
+## Contact sheet
+Opens from every view (header button, mobile tab, Home button, deep link #/contact).
+Centered dialog (max 720px) on desktop, bottom sheet on mobile. Focus trap, Esc closes, focus returns to the trigger,
+body scroll locked, closing returns to the view underneath (back button closes it).
+Contents: email as a huge display-font link (clamp(2rem, 7vw, 5rem)) + copy button with success/failure feedback,
+then GitHub, LinkedIn, Resume as text links with arrows. Availability sentence only if data.js has it.
+
+## Motion (restrained)
+Route changes <= 350ms. Home row > Project view: shared-element transition (Framer Motion layoutId on the panel background,
+icon and title). If it janks on a 390px mid-range phone or is unreliable, fall back to a 200ms cross-fade.
+Prev/next projects: content slides +-24px with fade in the direction of travel.
+Theme change: 250ms cross-fade. Easing [0.22, 1, 0.36, 1].
+No parallax, scroll-jacking or cursor effects. prefers-reduced-motion: no motion and no autoplay.
+
+## Data schema (src/data.js)
+site: name, location, sentence, portrait, resume, ogImage, email, links{github, linkedin}, availability (optional)
+project: slug, title, kind('web'|'mobile'|'vision'), context, oneLiner, problem, purpose, solution,
+         stack[], color, onColor, icon, cover, screens[{src, alt}], video, links{github, demo, playStore},
+         plus the existing technical and security fields.
 Default kinds (confirm from data.js, flag // REVIEW): EconoMind = web, Pawi = mobile, From gesture to text = vision.
-Text column: icon 64px + label ("Machine learning · Bootcamp capstone, 2025"), title (display font, clamp 2.5-5rem),
-one-liner (20px; what it does and for whom), stack chips, then buttons.
-Buttons, each ONLY if the link exists: "Read the case study" (primary), GitHub, Live demo,
-Google Play (official badge from public/assets/badges/ only, never a made-up one).
-Fallbacks: no icon = rounded square with the project initial. No cover = oversized title + chips.
-Never a grey placeholder box.
-Hover: media lifts 6px (300ms). The whole panel opens the case study through a real <button>.
 
-### Case study (side sheet)
-640px on desktop, full-screen on mobile. Focus trap, Esc closes, focus returns to the trigger,
-body scroll locked, deep-linkable via #economind / #pawi / #gesture-to-text, browser back closes it.
-Contents: Problem / Purpose / Solution; screenshot gallery (scroll-snap, alt text required);
-then the existing technical specs (languages, architecture, data structures) and security considerations.
-Keep "documented implemented behaviour" visibly separate from "security considerations".
+## Banned
+Glassmorphism, backdrop-blur, gradient text, glows, neon, emoji, an icon in every card header, "01 /" numbering,
+monospace decoration or microtext, edge ruler ticks, corner microtext ("Personal portfolio / 2026", "Thoughtfully built..."),
+hex-scramble, pointer-following light, floating dock, long single-page scrolling between sections,
+3-equal-column feature grids, pill badges everywhere, slogans, parallel triplets,
+and the words "thoughtfully", "passionate", "journey", "intersection".
 
-### About
-Display title "About". 2-3 short first-person paragraphs from data.js. Education as one entry.
-Certificates as plain list rows with hairline dividers (title, issuer, year, link).
-Tools as a single line of text (Python, C++, Java, Mathematics). No skill bars or percentages.
-The map becomes a lazy-loaded "Where I study" disclosure at the bottom (keep keyboard operability and attribution).
-
-### Contact
-Email as a huge display-font link (clamp(2rem, 8vw, 6rem)) with a copy button (success/failure feedback).
-Below: GitHub, LinkedIn, Resume as plain text links with arrows. Availability sentence only if data.js has it.
-Footer: one line, name + year.
-
-##
+## Performance
+LCP < 2.5s on throttled mobile. Video preload="none". Code-split the map and the project view.

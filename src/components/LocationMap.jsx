@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import ArrowUpRight from 'lucide-react/dist/esm/icons/arrow-up-right.js';
 import LocateFixed from 'lucide-react/dist/esm/icons/locate-fixed.js';
-import { education } from '../data';
+import { education, site } from '../data';
 
 export default function LocationMap({theme = 'dark'}) {
   const container = useRef(null), mapRef = useRef(null), tilesRef = useRef(null);
@@ -27,8 +27,8 @@ export default function LocationMap({theme = 'dark'}) {
     return () => {window.clearTimeout(timeout); observer.disconnect(); map.remove(); mapRef.current = null;};
   }, []);
   useEffect(() => {mapRef.current?.setView(location.coordinates, 14, {animate: false});}, [location]);
-  return <div className="map-card" data-map-theme={theme}><div className="map-toolbar"><span className="eyebrow">LEARNING, LOCATED.</span><div className="flex gap-1">{education.map((school, i) => <button key={school.id} className={selected === i ? 'map-tab active' : 'map-tab'} aria-pressed={selected === i} onClick={() => setSelected(i)}>{school.short}</button>)}</div></div>
-    <div className="map-wrap"><div ref={container} className="map" aria-label="Interactive map of university locations. Use arrow keys to pan, plus and minus to zoom."/><button className="map-reset" aria-label="Recenter map on selected school" onClick={() => mapRef.current?.setView(location.coordinates, 14)}><LocateFixed size={18}/></button>{tileError && <p className="map-error" role="status">Map tiles unavailable. Use the location link below.</p>}</div>
-    <div className="map-caption"><div><span className="eyebrow">METRO MANILA, PHILIPPINES</span><p>{location.school}</p></div><a aria-label={`Open ${location.school} in OpenStreetMap`} href={`https://www.openstreetmap.org/?mlat=${location.coordinates[0]}&mlon=${location.coordinates[1]}#map=16/${location.coordinates.join('/')}`} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={21}/></a></div>
+  return <div className="map-card" data-map-theme={theme}><div className="map-toolbar"><span>{site.copy.mapTitle}</span><div className="map-tabs" aria-label={site.copy.mapLocations}>{education.map((school, i) => <button key={school.id} className={selected === i ? 'map-tab active' : 'map-tab'} aria-pressed={selected === i} onClick={() => setSelected(i)}>{school.short}</button>)}</div></div>
+    <div className="map-wrap"><div ref={container} className="map" aria-label={site.copy.mapLocations}/><button className="map-reset" aria-label={site.copy.mapRecenter} onClick={() => mapRef.current?.setView(location.coordinates, 14)}><LocateFixed size={18}/></button>{tileError && <p className="map-error" role="status">{site.copy.mapTilesUnavailable}</p>}</div>
+    <div className="map-caption"><div><span>{site.copy.mapLocations}</span><p>{location.school}</p></div><a aria-label={`${site.copy.mapOpenLocation}: ${location.school}`} href={`https://www.openstreetmap.org/?mlat=${location.coordinates[0]}&mlon=${location.coordinates[1]}#map=16/${location.coordinates.join('/')}`} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={21}/></a></div>
   </div>;
 }

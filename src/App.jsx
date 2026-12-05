@@ -1,25 +1,75 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, Copy, Menu, Moon, Sun, X } from 'lucide-react';
-import { about, projects, site } from './data';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
+import { about, certificates, projects, site } from './data';
 
-const LEGACY_HASHES = { identity: 'work', foundations: 'about' };
-const sectionIds = ['work', 'about', 'contact'];
+const LazyLocationMap = lazy(() => import('./components/LocationMap'));
+const LazyProjectView = lazy(() => import('./views/ProjectView'));
+const PROJECT_BY_SLUG = new Map(projects.map((project) => [project.slug, project]));
 
-function normaliseHash(hash = window.location.hash) {
-  const id = hash.replace(/^#/, '');
-  if (LEGACY_HASHES[id]) return LEGACY_HASHES[id];
-  return sectionIds.includes(id) ? id : 'about';
+function parseHash(hash = window.location.hash) {
+  const value = hash.replace(/^#\/?/, '').replace(/\/$/, '');
+  if (!value || value === 'work' || value === 'identity') return { type: 'home' };
+  if (value === 'about' || value === 'foundations') return { type: 'about' };
+  if (value === 'contact') return { type: 'contact' };
+  if (PROJECT_BY_SLUG.has(value)) return { type: 'project', slug: value };
+  return { type: 'home' };
 }
 
-function scrollToId(id, { updateHash = true } = {}) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (updateHash) window.history.pushState({}, '', `#${id}`);
+function routeHash(route) {
+  if (route.type === 'project') return `#/${route.slug}`;
+  if (route.type === 'about') return '#/about';
+  if (route.type === 'contact') return '#/contact';
+  return '#/';
+}
+
+function routeKey(route) {
+  return route.type === 'project' ? route.slug : route.type;
+}
+
+function routeTitle(route) {
+  if (route.type === 'project') return PROJECT_BY_SLUG.get(route.slug)?.title || site.copy.routeProject;
+  if (route.type === 'about') return site.copy.routeAbout;
+  if (route.type === 'contact') return site.copy.routeContact;
+  return site.copy.routeHome;
+}
+
+function useHashRoute() {
+  const [route, setRoute] = useState(() => parseHash());
+
+  useEffect(() => {
+    const syncRoute = () => {
+      const nextRoute = parseHash();
+      const canonical = routeHash(nextRoute);
+      if (window.location.hash !== canonical) window.history.replaceState({}, '', canonical);
+      setRoute(nextRoute);
+    };
+
+    syncRoute();
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
+  }, []);
+
+  const navigate = useCallback((nextRoute) => {
+    const canonical = routeHash(nextRoute);
+    if (window.location.hash === canonical) {
+      setRoute(nextRoute);
+      return;
+    }
+    window.history.pushState({}, '', canonical);
+    setRoute(nextRoute);
+  }, []);
+
+  return [route, navigate];
 }
 
 function ThemeToggle({ theme, onToggle, mobile = false }) {
   if (mobile) {
-    return <button className="theme-toggle theme-toggle-mobile" type="button" onClick={onToggle} aria-label={site.copy.theme}>
+    return <button className="theme-toggle theme-toggle-mobile" type="button" onClick={onToggle} aria-label={site.copy.theme} title={site.copy.theme}>
       {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
     </button>;
   }
@@ -43,86 +93,65 @@ function ThemeToggle({ theme, onToggle, mobile = false }) {
   </div>;
 }
 
-function Header({ active, theme, onToggleTheme, scrolled }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeButtonRef = useRef(null);
-  const returnFocusRef = useRef(null);
+function navIsActive(route, id) {
+  if (id === 'home') return route.type === 'home' || route.type === 'project';
+  return route.type === id;
+}
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    returnFocusRef.current = document.activeElement;
-    document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-      if (event.key !== 'Tab') return;
-      const sheet = event.currentTarget.querySelector('.menu-sheet');
-      const focusable = sheet?.querySelectorAll('button, a[href]');
-      if (!focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', onKeyDown);
-      returnFocusRef.current?.focus?.({ preventScroll: true });
-    };
-  }, [menuOpen]);
-
-  const navigate = (id) => {
-    setMenuOpen(false);
-    scrollToId(id);
+function Header({ route, theme, onToggleTheme, navigate }) {
+  const go = (event, nextRoute) => {
+    event.preventDefault();
+    navigate(nextRoute);
   };
 
-  return <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
-    <div className="container header-inner">
-      <a className="wordmark" href="#about" onClick={(event) => { event.preventDefault(); navigate('about'); }}>
-        {site.name}
-      </a>
-      <nav className="desktop-nav" aria-label="Primary navigation">
-        {site.nav.map((item) => <a key={item.id} className={active === item.id ? 'is-active' : ''} href={`#${item.id}`} onClick={(event) => { event.preventDefault(); navigate(item.id); }}>
-          {item.label}
-        </a>)}
-        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-      </nav>
-      <div className="mobile-actions">
-        <ThemeToggle theme={theme} onToggle={onToggleTheme} mobile />
-        <button className="menu-button" type="button" onClick={() => setMenuOpen(true)} aria-label={site.copy.menu} aria-expanded={menuOpen}>
-          <Menu size={22} />
-        </button>
-      </div>
-    </div>
-    <AnimatePresence>
-      {menuOpen && <motion.div className="menu-sheet" role="dialog" aria-modal="true" aria-label={site.copy.menu} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-        <div className="menu-sheet-head">
-          <span className="menu-sheet-name">{site.name}</span>
-          <button ref={closeButtonRef} className="menu-button" type="button" onClick={() => setMenuOpen(false)} aria-label={site.copy.close}><X size={22} /></button>
-        </div>
-        <nav className="menu-sheet-links" aria-label="Mobile navigation">
-          {site.nav.map((item) => <a key={item.id} href={`#${item.id}`} onClick={(event) => { event.preventDefault(); navigate(item.id); }}>
-            <span>0{site.nav.findIndex((navItem) => navItem.id === item.id) + 1}</span>{item.label}<ArrowUpRight size={20} />
-          </a>)}
+  return <>
+    <header className="site-header">
+      <div className="container header-inner">
+        <a className="wordmark" href="#/" onClick={(event) => go(event, { type: 'home' })}>{site.name}</a>
+        <nav className="desktop-nav" aria-label={site.copy.routeHome}>
+          {site.nav.map((item) => {
+            const nextRoute = item.id === 'home' ? { type: 'home' } : { type: item.id };
+            const active = navIsActive(route, item.id);
+            return <a
+              className={`${active ? 'is-active ' : ''}${item.id === 'contact' ? 'nav-contact' : ''}`}
+              key={item.id}
+              href={item.href}
+              onClick={(event) => go(event, nextRoute)}
+              aria-current={active ? 'page' : undefined}
+            >{item.label}</a>;
+          })}
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </nav>
-      </motion.div>}
-    </AnimatePresence>
-  </header>;
+        <div className="mobile-actions">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} mobile />
+        </div>
+      </div>
+    </header>
+    <nav className="mobile-tabbar" aria-label={site.copy.routeHome}>
+      {site.nav.map((item) => {
+        const nextRoute = item.id === 'home' ? { type: 'home' } : { type: item.id };
+        const active = navIsActive(route, item.id);
+        return <a key={item.id} href={item.href} onClick={(event) => go(event, nextRoute)} aria-current={active ? 'page' : undefined}>
+          <span className={active ? 'tab-indicator is-active' : 'tab-indicator'} aria-hidden="true" />
+          {item.label}
+        </a>;
+      })}
+    </nav>
+  </>;
 }
 
 function ProjectIcon({ project, size = 'large' }) {
   return project.icon
     ? <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="64" height="64" loading="lazy" />
-    : <span className={`project-icon project-icon-${size} project-icon-fallback`} aria-label={`${project.title} ${site.copy.projectFallback}`}>{project.initial}</span>;
+    : <span className={`project-icon project-icon-${size} project-icon-fallback`} role="img" aria-label={`${project.title} — ${site.copy.projectFallback}`}>{project.initial}</span>;
 }
 
-function CopyEmail({ compact = false }) {
+function CopyEmail() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   const timer = useRef(null);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
     try {
@@ -130,120 +159,133 @@ function CopyEmail({ compact = false }) {
       setCopied(true);
       setError(false);
     } catch {
-      setError(true);
       setCopied(false);
+      setError(true);
     }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setCopied(false); setError(false); }, 2400);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { setCopied(false); setError(false); }, 2400);
   };
 
-  return <span className={`email-action${compact ? ' email-action-compact' : ''}`}>
-    <a className="text-link" href={`mailto:${site.email}`}>{compact ? site.copy.email : site.email} <ArrowUpRight size={18} /></a>
+  return <span className="email-action">
+    <a className="text-link" href={`mailto:${site.email}`}>{site.email} <ArrowUpRight size={18} /></a>
     <button className="copy-button" type="button" onClick={copy} aria-label={site.copy.copyEmail}>
       {copied ? <Check size={16} /> : <Copy size={16} />}
     </button>
-    {!compact && <span className="copy-status" role="status">{copied ? site.copy.copied : error ? site.copy.copyFailed : ''}</span>}
+    <span className="copy-status" role="status">{copied ? site.copy.copied : error ? site.copy.copyFailed : ''}</span>
   </span>;
 }
 
-function Hero({ onSeeWork }) {
-  const [portraitAvailable, setPortraitAvailable] = useState(null);
-  const github = site.links.find((link) => link.label === site.copy.github);
+function useViewFocus(selector = '[data-view-heading]') {
+  useEffect(() => {
+    const focusHeading = window.setTimeout(() => document.querySelector(selector)?.focus({ preventScroll: true }), 0);
+    return () => window.clearTimeout(focusHeading);
+  }, [selector]);
+}
+
+function Portrait() {
+  const [available, setAvailable] = useState(null);
+
   useEffect(() => {
     const image = new window.Image();
-    image.onload = () => setPortraitAvailable(true);
-    image.onerror = () => setPortraitAvailable(false);
+    image.onload = () => setAvailable(true);
+    image.onerror = () => setAvailable(false);
     image.src = site.portrait;
   }, []);
-  return <section className="hero-section" data-section="about" id="about">
-    <div className="container">
-      <div className="hero-grid">
-        <div className="hero-copy">
-          <div className="hero-kicker">
-            {portraitAvailable === true ? <img className="hero-portrait-mobile" src={site.portrait} alt={site.portraitAlt} width="88" height="110" /> : <span className="hero-monogram-mobile">{site.monogram}</span>}
-            <div><span>{site.location}</span>{site.availability && <span>{site.availability}</span>}</div>
-          </div>
-          <h1 className="hero-name">Reindel<br />Andrada<span className="hero-dot">.</span></h1>
-          <p className="hero-sentence">{site.heroSentence}</p>
-          <div className="hero-actions">
-            <button className="button button-primary" type="button" onClick={onSeeWork}>{site.copy.seeWork}<ArrowRight size={18} /></button>
-            <CopyEmail compact />
-            {site.resume && <a className="text-link" href={site.resume.url} target="_blank" rel="noreferrer">{site.copy.resume} <ArrowUpRight size={18} /></a>}
-            {github && <a className="text-link" href={github.url} target="_blank" rel="noreferrer">{site.copy.github} <ArrowUpRight size={18} /></a>}
-          </div>
-        </div>
-        <div className="hero-portrait-wrap">
-          {portraitAvailable === true ? <img className="hero-portrait" src={site.portrait} alt={site.portraitAlt} width="800" height="1000" fetchPriority="high" /> : <div className="hero-monogram" role="img" aria-label={site.copy.portraitFallback}>{site.monogram}</div>}
+
+  if (available === true) return <img className="profile-portrait" src={site.portrait} alt={site.portraitAlt} width="112" height="140" fetchPriority="high" />;
+  return <div className="profile-monogram" role="img" aria-label={site.copy.portraitFallback}>{site.monogram}</div>;
+}
+
+function ProjectRow({ project }) {
+  return <a className="home-project-row" href={`#/${project.slug}`} style={{ backgroundColor: project.color, color: project.onColor }}>
+    <ProjectIcon project={project} size="row" />
+    <span className="project-row-copy">
+      <strong>{project.title}</strong>
+      <span>{project.oneLiner}</span>
+      <span className="chip-row">{project.stack.slice(0, 3).map((tech) => <span className="chip" key={tech}>{tech}</span>)}</span>
+    </span>
+    <ArrowUpRight className="row-arrow" size={22} aria-hidden="true" />
+  </a>;
+}
+
+function HomeView({ navigate }) {
+  useViewFocus();
+
+  return <section className="view view-home" aria-labelledby="view-heading">
+    <div className="container home-layout">
+      <div className="home-identity">
+        <div className="profile-line"><Portrait /><span>{site.location}{site.availability ? ` · ${site.availability}` : ''}</span></div>
+        <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
+        <p className="home-sentence">{site.sentence}</p>
+        <div className="home-actions">
+          <button className="button button-primary" type="button" onClick={() => navigate({ type: 'contact' })}>{site.copy.getInTouch} <ArrowRight size={18} /></button>
+          <a className="text-link" href={`mailto:${site.email}`}>{site.copy.email} <ArrowUpRight size={18} /></a>
+          {site.resume && <a className="text-link" href={site.resume.url}>{site.copy.resume} <ArrowUpRight size={18} /></a>}
+          <a className="text-link" href={site.links.github} target="_blank" rel="noreferrer">{site.copy.github} <ArrowUpRight size={18} /></a>
         </div>
       </div>
-      <ProjectStrip />
-    </div>
-  </section>;
-}
-
-function ProjectStrip() {
-  return <div className="project-strip" aria-label="Selected projects">
-    {projects.map((project) => <a className="project-tile" key={project.id} href={`#${project.id}`} style={{ backgroundColor: project.color, color: project.onColor }} onClick={(event) => {
-      event.preventDefault();
-      document.getElementById(project.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.history.pushState({}, '', `#${project.id}`);
-    }}>
-      <ProjectIcon project={project} size="tile" />
-      <span className="project-tile-copy"><strong>{project.title}</strong><span>{project.oneLiner}</span></span>
-      <ArrowUpRight size={20} />
-    </a>)}
-  </div>;
-}
-
-function Work() {
-  return <section className="section work-section" data-section="work" id="work">
-    <div className="container">
-      <div className="section-heading"><span className="section-index">01</span><h2>{site.copy.workIntro}</h2></div>
-      <div className="work-panels">
-        {projects.map((project) => <article className="work-panel" id={project.id} key={project.id} style={{ backgroundColor: project.color, color: project.onColor }}>
-          <div className="work-panel-copy">
-            <ProjectIcon project={project} />
-            <p className="project-label">{project.label}</p>
-            <h3>{project.title}</h3>
-            <p className="project-one-liner">{project.oneLiner}</p>
-            <div className="chip-row">{project.stack.map((tech) => <span className="chip" key={tech}>{tech}</span>)}</div>
-          </div>
-          <div className="work-panel-proof" aria-label={site.copy.projectFallback}>
-            <span className="proof-wordmark">{project.title}</span>
-            <span className="proof-status">{project.status}</span>
-          </div>
-        </article>)}
+      <div className="home-projects" aria-label={site.copy.homeProjectsLabel}>
+        <div className="home-projects-heading"><span>{site.copy.homeTitle}</span><span>{projects.length}</span></div>
+        {projects.map((project) => <ProjectRow key={project.slug} project={project} />)}
       </div>
     </div>
   </section>;
 }
 
-function About() {
-  return <section className="section about-section" data-section="about" id="about-details">
-    <div className="container about-grid">
-      <div><span className="section-index">02</span><h2>{site.copy.aboutIntro}</h2></div>
-      <div className="about-content">
+function AboutView({ theme }) {
+  const [mapOpen, setMapOpen] = useState(false);
+  useViewFocus();
+
+  return <section className="view view-about" aria-labelledby="view-heading">
+    <div className="container about-layout">
+      <div className="about-copy">
+        <h1 id="view-heading" data-view-heading tabIndex="-1">{site.copy.aboutTitle}</h1>
         {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        <div className="education-entry"><span>{about.education.years}</span><strong>{about.education.program}</strong><p>{about.education.school}</p><small>{about.education.note}</small></div>
-        <p className="tools-line"><span>Tools</span>{about.tools.join(' · ')}</p>
+        <p className="tools-line"><strong>{site.copy.tools}</strong> {about.tools.join(', ')}</p>
+        <button className="button button-secondary" type="button" onClick={() => setMapOpen((open) => !open)} aria-expanded={mapOpen}>{site.copy.whereStudy}</button>
+        {mapOpen && <Suspense fallback={<p className="map-loading" role="status">{site.copy.mapLoading}</p>}><LazyLocationMap theme={theme} /></Suspense>}
+      </div>
+      <div className="about-details">
+        <div className="education-card">
+          <span className="card-label">{site.copy.education}</span>
+          <strong>{about.education.program}</strong>
+          <span>{about.education.school}</span>
+          <span>{about.education.years}</span>
+          <p>{about.education.note}</p>
+        </div>
+        <div className="certificate-list">
+          <span className="card-label">{site.copy.certificates}</span>
+          {certificates.map((certificate) => <div className="certificate-row" key={certificate.title}>
+            <span><strong>{certificate.title}</strong><small>{certificate.issuer}</small></span>
+            <span>{certificate.url ? <a href={certificate.url} target="_blank" rel="noreferrer">{certificate.year} <ArrowUpRight size={16} /></a> : certificate.year}</span>
+          </div>)}
+        </div>
       </div>
     </div>
+    <footer className="site-footer"><div className="container"><span>{site.footerLine}</span><span>{new Date().getFullYear()}</span></div></footer>
   </section>;
 }
 
-function Contact() {
-  return <section className="section contact-section" data-section="contact" id="contact">
-    <div className="container">
-      <div className="section-heading"><span className="section-index">03</span><h2>{site.copy.contactIntro}</h2></div>
-      <div className="contact-main"><CopyEmail />{site.availability && <p>{site.availability}</p>}</div>
-      <div className="contact-links">{site.links.filter((link) => ['GitHub', 'LinkedIn'].includes(link.label)).map((link) => <a key={link.label} className="text-link" href={link.url} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight size={18} /></a>)}{site.resume && <a className="text-link" href={site.resume.url}>{site.copy.resume} <ArrowUpRight size={18} /></a>}</div>
+function ContactView() {
+  useViewFocus();
+
+  return <section className="view view-contact" aria-labelledby="view-heading">
+    <div className="container contact-layout">
+      <h1 id="view-heading" data-view-heading tabIndex="-1">{site.copy.contactTitle}</h1>
+      <p className="contact-intro">{site.email}</p>
+      <CopyEmail />
+      {site.availability && <p className="contact-availability">{site.availability}</p>}
+      <div className="contact-links">
+        <a className="text-link" href={site.links.github} target="_blank" rel="noreferrer">{site.copy.github} <ArrowUpRight size={18} /></a>
+        <a className="text-link" href={site.links.linkedin} target="_blank" rel="noreferrer">{site.copy.linkedin} <ArrowUpRight size={18} /></a>
+        {site.resume && <a className="text-link" href={site.resume.url}>{site.copy.resume} <ArrowUpRight size={18} /></a>}
+      </div>
     </div>
   </section>;
 }
 
 export default function App() {
-  const [active, setActive] = useState(() => normaliseHash());
-  const [scrolled, setScrolled] = useState(false);
+  const [route, navigate] = useHashRoute();
   const [theme, setTheme] = useState(() => {
     try {
       const stored = window.localStorage.getItem('ra-theme');
@@ -251,29 +293,8 @@ export default function App() {
     } catch {}
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
-
-  useEffect(() => {
-    const current = window.location.hash.replace(/^#/, '');
-    if (LEGACY_HASHES[current]) window.history.replaceState({}, '', `#${LEGACY_HASHES[current]}`);
-    const onHashChange = () => {
-      const hash = window.location.hash.replace(/^#/, '');
-      if (LEGACY_HASHES[hash]) {
-        window.history.replaceState({}, '', `#${LEGACY_HASHES[hash]}`);
-        scrollToId(LEGACY_HASHES[hash], { updateHash: false });
-        return;
-      }
-      if (sectionIds.includes(hash)) scrollToId(hash, { updateHash: false });
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const reducedMotion = useReducedMotion();
+  const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -281,26 +302,36 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const observed = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      if (visible[0]) setActive(visible[0].target.dataset.section || visible[0].target.id);
-    }, { rootMargin: '-25% 0px -65% 0px', threshold: [0.1, 0.35, 0.6] });
-    observed.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
+    const title = routeTitle(route);
+    document.title = `${site.name} — ${title}`;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    setAnnouncement(title);
+    const focusHeading = window.setTimeout(() => document.querySelector('[data-view-heading]')?.focus({ preventScroll: true }), 0);
+    return () => window.clearTimeout(focusHeading);
+  }, [route]);
 
-  const goToWork = useCallback(() => scrollToId('work'), []);
+  const project = route.type === 'project' ? PROJECT_BY_SLUG.get(route.slug) : null;
 
   return <>
     <a className="skip-link" href="#main">{site.copy.skip}</a>
-    <Header active={active} scrolled={scrolled} theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
+    <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
+    <Header route={route} theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} navigate={navigate} />
     <main id="main">
-      <Hero onSeeWork={goToWork} />
-      <Work />
-      <About />
-      <Contact />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          className="route-view"
+          key={routeKey(route)}
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
+          transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {route.type === 'home' && <HomeView navigate={navigate} />}
+          {route.type === 'project' && project && <Suspense fallback={<p className="route-loading">{site.copy.loading}</p>}><LazyProjectView project={project} navigate={navigate} /></Suspense>}
+          {route.type === 'about' && <AboutView theme={theme} />}
+          {route.type === 'contact' && <ContactView />}
+        </motion.div>
+      </AnimatePresence>
     </main>
-    <footer className="site-footer"><div className="container"><span>{site.footerLine}</span><span>{new Date().getFullYear()}</span></div></footer>
   </>;
 }

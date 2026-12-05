@@ -1,28 +1,23 @@
 # Assets needed
 
-The redesign uses real assets only. Missing assets stay hidden in the UI until supplied.
+Real assets only. Missing assets remain TODO in `src/data.js` and are hidden by the UI.
 
 ## Asset structure
 
 | File | Purpose | Status |
 | --- | --- | --- |
-| `public/assets/me.jpg` | Hero portrait, 4:5, natural photo | TODO — not present |
-| `public/assets/projects/economind-icon.webp` | EconoMind app icon | TODO — not present |
-| `public/assets/projects/economind-cover.webp` | EconoMind browser/product cover | TODO — not present |
-| `public/assets/projects/economind-*.webp` | Optional EconoMind case-study gallery | TODO — not present |
-| `public/assets/projects/pawi-icon.webp` | Pawi app icon | TODO — not present |
-| `public/assets/projects/pawi-screen-1.webp` | Pawi phone screen 1 | TODO — not present |
-| `public/assets/projects/pawi-screen-2.webp` | Pawi phone screen 2 | TODO — not present |
-| `public/assets/projects/pawi-screen-3.webp` | Optional Pawi phone screen 3 | TODO — not present |
-| `public/assets/projects/pawi-*.webp` | Optional Pawi case-study gallery | TODO — not present |
-| `public/assets/projects/gesture-to-text-icon.webp` | From gesture to text icon | TODO — not present |
-| `public/assets/projects/gesture-to-text-cover.webp` | Vision project cover/poster | TODO — not present |
-| `public/assets/projects/gesture-to-text.mp4` | Optional looping muted demo video | TODO — not present |
-| `public/assets/projects/gesture-to-text-*.webp` | Optional vision case-study gallery | TODO — not present |
-| `public/assets/badges/google-play.webp` | Official Google Play badge | TODO — not present |
-| `public/assets/resume.pdf` | Resume download | TODO — not present |
+| `public/assets/me.jpg` | Portrait, 4:5 | TODO — not present |
+| `public/assets/resume.pdf` | Resume | TODO — not present |
+| `public/assets/og.png` | Optional Open Graph image, 1200×630 | TODO — not present |
+| `public/assets/projects/<slug>/icon.png` | Project icon, square, 512×512 | TODO — no project icons present |
+| `public/assets/projects/<slug>/cover.png` | Project cover image | TODO — no project covers present |
+| `public/assets/projects/<slug>/screen-1.png` | Project gallery screen 1 | TODO — no project screens present |
+| `public/assets/projects/<slug>/screen-2.png` | Optional project gallery screen 2 | TODO — no project screens present |
+| `public/assets/projects/<slug>/demo.mp4` | 5–8 second screen recording for the vision project | TODO — not present |
+| `public/assets/badges/google-play.svg` | Official Google Play badge, only if published | TODO — not present |
 
-## Existing public assets
+## Existing assets
 
 - `public/favicon.svg` — exists.
-- The project asset folders above were created for supplied assets.
+- `public/assets/projects/` — folder exists; waiting for supplied project assets.
+- `public/assets/badges/` — folder exists; waiting for the official badge if applicable.

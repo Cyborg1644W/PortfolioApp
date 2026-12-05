@@ -4,66 +4,92 @@ export const site = {
   monogram: 'RA',
   title: 'Computer Science student',
   location: 'Taguig, Philippines',
-  // REVIEW: Draft hero sentence from the supplied redesign brief; confirm wording before launch.
-  heroSentence: "I'm a computer science student at TUP in Taguig. I build machine learning and app projects, and I'm studying AI security.",
+  // REVIEW: Draft sentence from the supplied redesign brief; confirm wording before launch.
+  sentence: "I'm a computer science student at TUP in Taguig. I build machine learning and app projects, and I'm studying AI security.",
   portrait: '/assets/me.jpg',
   portraitAlt: 'Portrait of Reindel Andrada',
+  ogImage: null, // TODO: add /assets/og.png when the image exists.
   email: 'reindelandrada@gmail.com',
   availability: null, // TODO: add a true availability sentence when one is supplied.
   resume: null, // TODO: add { label: 'Resume', url: '/assets/resume.pdf' } when the file exists.
   nav: [
-    { id: 'work', label: 'Work' },
-    { id: 'about', label: 'About' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'home', label: 'Work', href: '#/' },
+    { id: 'about', label: 'About', href: '#/about' },
+    { id: 'contact', label: 'Contact', href: '#/contact' },
   ],
-  links: [
-    { label: 'GitHub', url: 'https://github.com/Cyborg1644W' },
-    { label: 'LinkedIn', url: 'https://linkedin.com/in/reindelandrada' },
-    { label: 'LeetCode', url: 'https://leetcode.com/u/Reindel' },
-  ],
+  links: {
+    github: 'https://github.com/Cyborg1644W',
+    linkedin: 'https://linkedin.com/in/reindelandrada',
+    leetcode: 'https://leetcode.com/u/Reindel',
+  },
   footerLine: 'Reindel Andrada',
   copy: {
     skip: 'Skip to content',
     theme: 'Toggle colour theme',
-    menu: 'Open menu',
-    close: 'Close menu',
     email: 'Email',
     copyEmail: 'Copy email address',
     copied: 'Email copied.',
     copyFailed: 'Select the email text to copy it manually.',
+    getInTouch: 'Get in touch',
     seeWork: 'See my work',
     github: 'GitHub',
+    linkedin: 'LinkedIn',
     resume: 'Resume',
-    workIntro: "Things I've built",
-    aboutIntro: 'About',
-    contactIntro: 'Contact',
-    learnMore: 'Read the case study',
+    homeTitle: 'Selected work',
+    homeProjectsLabel: 'Selected projects',
     projectFallback: 'Project visual coming soon',
     portraitFallback: 'Portrait not supplied',
+    allProjects: 'All projects',
+    backHome: 'Back to home',
+    previousProject: 'Previous project',
+    nextProject: 'Next project',
+    problem: 'Problem',
+    purpose: 'Purpose',
+    solution: 'Solution',
+    stack: 'Stack',
+    technical: 'Technical details are coming in the next stage.',
+    security: 'Security considerations are coming in the next stage.',
+    aboutTitle: 'About',
+    education: 'Education',
+    certificates: 'Certificates',
+    tools: 'Tools',
+    whereStudy: 'Where I study',
+    contactTitle: 'Contact',
+    mapLoading: 'Loading the map…',
+    loading: 'Loading view…',
+    mapTitle: 'Where I study',
+    mapLocations: 'University locations',
+    mapRecenter: 'Recenter map on selected school',
+    mapTilesUnavailable: 'Map tiles unavailable. Use the location link below.',
+    mapOpenLocation: 'Open location in OpenStreetMap',
+    routeHome: 'Home',
+    routeProject: 'Project',
+    routeAbout: 'About',
+    routeContact: 'Contact',
   },
 };
 
 export const projects = [
   {
-    id: 'economind',
+    slug: 'economind',
     initial: 'E',
     title: 'EconoMind',
     kind: 'web', // REVIEW: default kind from the redesign brief; confirm with supplied media.
-    label: 'Machine learning · Bootcamp capstone, 2025',
+    context: 'Machine learning · Bootcamp capstone, 2025',
     oneLiner: 'Forecasts Philippine household spending from socioeconomic data.',
     status: 'Bootcamp capstone · 2025',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     color: '#D7D0C3',
     onColor: '#171716',
-    icon: null, // TODO: /assets/projects/economind-icon.webp
-    cover: null, // TODO: /assets/projects/economind-cover.webp
+    icon: null, // TODO: /assets/projects/economind/icon.png
+    cover: null, // TODO: /assets/projects/economind/cover.png
     video: null,
     screens: [],
     gallery: [],
     links: {
       github: null, // TODO: add the project repository when supplied.
-      live: null, // TODO: add the live demo when supplied.
-      googlePlay: null,
+      demo: null, // TODO: add the live demo when supplied.
+      playStore: null,
     },
     problem: 'Household spending data is complex. It can be difficult to see where everyday expenses are heading.',
     purpose: 'Turn Philippine socioeconomic data into a clearer picture of household expenditure trends.',
@@ -75,25 +101,25 @@ export const projects = [
     security: 'Security direction: validate data provenance and assess sensitive fields before expanding the dataset. No implemented security protocol is documented in this case study.',
   },
   {
-    id: 'pawi',
+    slug: 'pawi',
     initial: 'P',
     title: 'Pawi',
     kind: 'mobile', // REVIEW: default kind from the redesign brief; confirm with supplied media.
-    label: 'Application development · Internal testing',
+    context: 'Application development · Internal testing',
     oneLiner: 'An offline-first Android timer for students tracking focused study sessions.',
     status: 'Internal testing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     color: '#D3D7C8',
     onColor: '#171716',
-    icon: null, // TODO: /assets/projects/pawi-icon.webp
+    icon: null, // TODO: /assets/projects/pawi/icon.png
     cover: null,
     video: null,
     screens: [], // TODO: add supplied phone screen paths.
     gallery: [],
     links: {
       github: null, // TODO: add the project repository when supplied.
-      live: null,
-      googlePlay: null, // TODO: add the official store URL and badge when supplied.
+      demo: null,
+      playStore: null, // TODO: add the official store URL and badge when supplied.
     },
     problem: 'Study sessions need to be recorded reliably, even when there is no internet connection.',
     purpose: 'Help students build a study habit and understand how they spend their focus time.',
@@ -105,25 +131,25 @@ export const projects = [
     security: 'Reliability focus: background execution and concurrent processes are being tested to protect session continuity. Encryption and other security protocols are not documented.',
   },
   {
-    id: 'gesture-to-text',
+    slug: 'gesture-to-text',
     initial: 'G',
     title: 'From gesture to text',
     kind: 'vision', // REVIEW: default kind from the redesign brief; confirm with supplied media.
-    label: 'Computer vision · Ongoing',
+    context: 'Computer vision · Ongoing',
     oneLiner: 'Recognizes alphanumeric hand gestures and translates them into text.',
     status: 'Ongoing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     color: '#D4CFD8',
     onColor: '#171716',
-    icon: null, // TODO: /assets/projects/gesture-to-text-icon.webp
-    cover: null, // TODO: /assets/projects/gesture-to-text-cover.webp
-    video: null, // TODO: /assets/projects/gesture-to-text.mp4
+    icon: null, // TODO: /assets/projects/gesture-to-text/icon.png
+    cover: null, // TODO: /assets/projects/gesture-to-text/cover.png
+    video: null, // TODO: /assets/projects/gesture-to-text/demo.mp4
     screens: [],
     gallery: [],
     links: {
       github: null, // TODO: add the project repository when supplied.
-      live: null,
-      googlePlay: null,
+      demo: null,
+      playStore: null,
     },
     problem: 'Alphanumeric sign gestures are not understood by everyone, creating a communication barrier.',
     purpose: 'Explore how computer vision can make signed letters and numbers easier to understand.',
