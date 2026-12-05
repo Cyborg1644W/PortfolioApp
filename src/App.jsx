@@ -1,11 +1,15 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, LazyMotion, m, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { about, certificates, projects, site } from './data';
-import { PlatformIcon } from './components/icons';
+import { AccountIconRow, AccountRows, CopyEmail, ResumeLink } from './components/portfolio-links';
+import { useViewFocus } from './hooks/useViewFocus';
 
-const LazyLocationMap = lazy(() => import('./components/LocationMap'));
+const loadMotionFeatures = () => import('framer-motion').then(({ domAnimation }) => domAnimation);
+
 const LazyProjectView = lazy(() => import('./views/ProjectView'));
+const LazyAboutView = lazy(() => import('./views/AboutView'));
+const LazyContactView = lazy(() => import('./views/ContactView'));
 const PROJECT_BY_SLUG = new Map(projects.map((project) => [project.slug, project]));
 
 function parseHash(hash = window.location.hash) {
@@ -69,29 +73,16 @@ function useHashRoute() {
 }
 
 function ThemeToggle({ theme, onToggle, mobile = false }) {
-  if (mobile) {
-    return <button className="theme-toggle theme-toggle-mobile" type="button" onClick={onToggle} aria-label={site.copy.theme} title={site.copy.theme}>
-      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-    </button>;
-  }
-
-  return <div className="theme-cord" aria-label={site.copy.theme}>
-    <span className="cord-line" aria-hidden="true" />
-    <motion.button
-      className="cord-handle"
-      type="button"
-      drag="y"
-      dragConstraints={{ top: 0, bottom: 90 }}
-      dragElastic={{ top: 0, bottom: 0.35 }}
-      dragMomentum={false}
-      onClick={onToggle}
-      onDragEnd={(_, info) => { if (info.offset.y > 22) onToggle(); }}
-      aria-label={site.copy.theme}
-      title={site.copy.theme}
-    >
-      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-    </motion.button>
-  </div>;
+  return <button
+    className={`theme-toggle${mobile ? ' theme-toggle-mobile' : ''}`}
+    type="button"
+    onClick={onToggle}
+    aria-label={site.copy.theme}
+    aria-pressed={theme === 'dark'}
+    title={site.copy.theme}
+  >
+    {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+  </button>;
 }
 
 function navIsActive(route, id) {
@@ -141,20 +132,6 @@ function Header({ route, theme, onToggleTheme, navigate }) {
   </>;
 }
 
-function accountAccessibleName(account) {
-  const handle = account.handle ? `, ${account.handle}` : '';
-  return `${account.label}${handle}, ${site.copy.opensInNewTab}`;
-}
-
-function externalAccountProps(account) {
-  return {
-    href: account.url,
-    target: '_blank',
-    rel: 'noopener noreferrer',
-    'aria-label': accountAccessibleName(account),
-  };
-}
-
 function ProjectIcon({ project, size = 'large' }) {
   return project.icon
     ? <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="64" height="64" loading="eager" />
@@ -189,42 +166,6 @@ function ProjectMedia({ project }) {
   return <span className="project-row-media project-row-media-vision" aria-hidden="true">{image}</span>;
 }
 
-function CopyEmail() {
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState(false);
-  const timer = useRef(null);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(site.email);
-      setCopied(true);
-      setError(false);
-    } catch {
-      setCopied(false);
-      setError(true);
-    }
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => { setCopied(false); setError(false); }, 2400);
-  };
-
-  return <span className="email-action">
-    <a className="email-link" href={`mailto:${site.email}`}>{site.email} <ArrowUpRight size={18} aria-hidden="true" /></a>
-    <button className="copy-button" type="button" onClick={copy} aria-label={site.copy.copyEmail}>
-      {copied ? <Check size={16} /> : <Copy size={16} />}
-    </button>
-    <span className="copy-status" role="status" aria-live="polite">{copied ? site.copy.copied : error ? site.copy.copyFailed : ''}</span>
-  </span>;
-}
-
-function useViewFocus(selector = '[data-view-heading]') {
-  useEffect(() => {
-    const focusHeading = window.setTimeout(() => document.querySelector(selector)?.focus({ preventScroll: true }), 0);
-    return () => window.clearTimeout(focusHeading);
-  }, [selector]);
-}
-
 function Portrait() {
   const [available, setAvailable] = useState(null);
 
@@ -239,46 +180,8 @@ function Portrait() {
   return <div className="profile-monogram" role="img" aria-label={site.copy.portraitFallback}>{site.monogram}</div>;
 }
 
-function AccountIconRow() {
-  const accounts = site.accounts.filter((account) => account.url);
-  if (!accounts.length) return null;
-
-  return <div className="account-icon-row" aria-label={site.copy.accountsTitle}>
-    {accounts.map((account) => <a
-      className="account-icon-button"
-      key={account.platform + account.url}
-      data-tooltip={account.label}
-      title={account.label}
-      {...externalAccountProps(account)}
-    >
-      <PlatformIcon platform={account.platform} />
-    </a>)}
-  </div>;
-}
-
-function AccountRows({ className = '' }) {
-  const accounts = site.accounts.filter((account) => account.url);
-  if (!accounts.length) return null;
-
-  return <div className={`account-rows ${className}`.trim()}>
-    {accounts.map((account) => <a className="account-row" key={account.platform + account.url} {...externalAccountProps(account)}>
-      <span className="account-row-icon"><PlatformIcon platform={account.platform} /></span>
-      <span className="account-row-copy">
-        <strong>{account.label}</strong>
-        {account.handle && <span>{account.handle}</span>}
-      </span>
-      <ArrowUpRight size={18} aria-hidden="true" />
-    </a>)}
-  </div>;
-}
-
-function ResumeLink() {
-  if (!site.resume?.url) return null;
-  return <a className="text-link resume-link" href={site.resume.url}>{site.resume.label || site.copy.resume} <ArrowUpRight size={18} aria-hidden="true" /></a>;
-}
-
 function ProjectRow({ project }) {
-  return <a className="home-project-row" href={`#/${project.slug}`} style={{ backgroundColor: project.color, color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor }}>
+  return <a className={`home-project-row home-project-row-${project.slug}`} href={`#/${project.slug}`} style={{ color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor }}>
     <ProjectIcon project={project} size="row" />
     <span className="project-row-copy">
       <strong>{project.title}</strong>
@@ -287,7 +190,10 @@ function ProjectRow({ project }) {
       <span className="chip-row">{project.stack.slice(0, 3).map((tech) => <span className="chip" key={tech}>{tech}</span>)}</span>
     </span>
     <ProjectMedia project={project} />
-    <ArrowUpRight className="row-arrow" size={22} aria-hidden="true" />
+    <span className="row-arrow" aria-hidden="true">
+      <span className="row-arrow-label">{site.copy.viewProject}</span>
+      <ArrowUpRight size={20} />
+    </span>
   </a>;
 }
 
@@ -339,55 +245,6 @@ function HomeView({ navigate }) {
   </section>;
 }
 
-function AboutView({ theme }) {
-  const [mapOpen, setMapOpen] = useState(false);
-  useViewFocus();
-
-  return <section className="view view-about" aria-labelledby="view-heading">
-    <div className="container about-layout">
-      <div className="about-copy">
-        <h1 id="view-heading" data-view-heading tabIndex="-1">{site.copy.aboutTitle}</h1>
-        {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        <p className="tools-line"><strong>{site.copy.tools}</strong> {about.tools.join(', ')}</p>
-        <button className="button button-secondary" type="button" onClick={() => setMapOpen((open) => !open)} aria-expanded={mapOpen}>{site.copy.whereStudy}</button>
-        {mapOpen && <Suspense fallback={<p className="map-loading" role="status">{site.copy.mapLoading}</p>}><LazyLocationMap theme={theme} /></Suspense>}
-      </div>
-      <div className="about-details">
-        <div className="education-card">
-          <span className="card-label">{site.copy.education}</span>
-          <strong>{about.education.program}</strong>
-          <span>{about.education.school}</span>
-          <span>{about.education.years}</span>
-          <p>{about.education.note}</p>
-        </div>
-        <div className="certificate-list">
-          <span className="card-label">{site.copy.certificates}</span>
-          {certificates.map((certificate) => <div className="certificate-row" key={certificate.title}>
-            <span><strong>{certificate.title}</strong><small>{certificate.issuer}</small></span>
-            <span>{certificate.url ? <a href={certificate.url} target="_blank" rel="noreferrer">{certificate.year} <ArrowUpRight size={16} /></a> : certificate.year}</span>
-          </div>)}
-        </div>
-      </div>
-    </div>
-    <footer className="site-footer"><div className="container"><span>{site.footerLine}</span><span>{new Date().getFullYear()}</span></div></footer>
-  </section>;
-}
-
-function ContactView() {
-  useViewFocus();
-
-  return <section className="view view-contact" aria-labelledby="view-heading">
-    <div className="container contact-layout">
-      <h1 id="view-heading" data-view-heading tabIndex="-1">{site.copy.contactTitle}</h1>
-      <p className="contact-intro">{site.email}</p>
-      <CopyEmail />
-      {site.availability && <p className="contact-availability">{site.availability}</p>}
-      <AccountRows className="contact-links contact-account-rows" />
-      <ResumeLink />
-    </div>
-  </section>;
-}
-
 export default function App() {
   const [route, navigate] = useHashRoute();
   const [theme, setTheme] = useState(() => {
@@ -421,21 +278,23 @@ export default function App() {
     <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
     <Header route={route} theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} navigate={navigate} />
     <main id="main">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
+      <LazyMotion features={loadMotionFeatures} strict>
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
           className="route-view"
           key={routeKey(route)}
           initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
           transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {route.type === 'home' && <HomeView navigate={navigate} />}
-          {route.type === 'project' && project && <Suspense fallback={<p className="route-loading">{site.copy.loading}</p>}><LazyProjectView project={project} navigate={navigate} /></Suspense>}
-          {route.type === 'about' && <AboutView theme={theme} />}
-          {route.type === 'contact' && <ContactView />}
-        </motion.div>
-      </AnimatePresence>
+          >
+            {route.type === 'home' && <HomeView navigate={navigate} />}
+            {route.type === 'project' && project && <Suspense fallback={<p className="route-loading">{site.copy.loading}</p>}><LazyProjectView project={project} navigate={navigate} /></Suspense>}
+            {route.type === 'about' && <Suspense fallback={<p className="route-loading">{site.copy.loading}</p>}><LazyAboutView theme={theme} /></Suspense>}
+            {route.type === 'contact' && <Suspense fallback={<p className="route-loading">{site.copy.loading}</p>}><LazyContactView /></Suspense>}
+          </m.div>
+        </AnimatePresence>
+      </LazyMotion>
     </main>
   </>;
 }

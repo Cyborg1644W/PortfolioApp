@@ -15,8 +15,8 @@ UI chrome is neutral. Each project supplies its colour (project.color), sampled 
 Choose onColor (light/dark text) per project to pass WCAG AA 4.5:1. No icon yet = neutral placeholder + TODO.
 
 ## Tokens (CSS variables in src/styles.css; Tailwind theme reads them)
-Light: --bg #F5F5F2  --surface #FFFFFF  --ink #111111  --muted #5C5C56  --line #E1E1DA
-Dark:  --bg #0E0E0D  --surface #171716  --ink #F2F2EE  --muted #A3A39B  --line #2A2A27
+Light: --bg #F5F5F2  --surface #FFFFFF  --surface-1 #FAFAF7  --surface-2 #F2F2ED  --ink #111111  --muted #5C5C56  --line #E1E1DA  --line-strong #BDBDB5  --highlight rgb(255 255 255 / .8)
+Dark:  --bg #0E0E0D  --surface #171716  --surface-1 #1E1E1C  --surface-2 #262624  --ink #F2F2EE  --muted #A3A39B  --line #2A2A27  --line-strong #484842  --highlight rgb(255 255 255 / .06)
 Default follows prefers-color-scheme; the toggle persists. Verify AA on every text/background pair.
 Primary button: ink fill, bg-coloured text, 52px tall, 14px radius. Secondary: 1px ink outline.
 Links: underlined, 2px thickness, 4px offset. Focus ring: 2px ink + 2px offset (white on colour panels).
@@ -115,7 +115,7 @@ project: slug, title, kind('web'|'mobile'|'vision'), context, oneLiner, problem,
 Default kinds (confirm from data.js, flag // REVIEW): EconoMind = web, Pawi = mobile, From gesture to text = vision.
 
 ## Banned
-Glassmorphism, backdrop-blur, gradient text, glows, neon, emoji, an icon in every card header, "01 /" numbering,
+Glassmorphism, backdrop-blur except ONE component: the arrow chip on project rows (see 2), gradient text, glows, neon, emoji, an icon in every card header, "01 /" numbering,
 monospace decoration or microtext, edge ruler ticks, corner microtext ("Personal portfolio / 2026", "Thoughtfully built..."),
 hex-scramble, pointer-following light, floating dock, long single-page scrolling between sections,
 3-equal-column feature grids, pill badges everywhere, slogans, parallel triplets,
@@ -123,3 +123,9 @@ and the words "thoughtfully", "passionate", "journey", "intersection".
 
 ## Performance
 LCP < 2.5s on throttled mobile. Video preload="none". Code-split the map and the project view.
+
+## Stage 2.5 polish constraints
+The shipped warm-charcoal dark palette above is the source of truth. Elevation uses `--surface-1` and
+`--surface-2`; strong separators use `--line-strong`; inset top highlights use `--highlight`.
+Minimum text size is 14px everywhere except 12px mono stack chips. The only glass treatment is the project-row
+arrow chip. All other surfaces remain solid and use the elevation tokens without blur or translucency.

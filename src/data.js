@@ -20,7 +20,7 @@ export const site = {
   accounts: [
     { platform: 'github', label: 'GitHub', url: 'https://github.com/Cyborg1644W', handle: 'Cyborg1644W' },
     { platform: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/in/reindelandrada', handle: 'reindelandrada' },
-    { platform: 'other', label: 'LeetCode', url: 'https://leetcode.com/u/Reindel', handle: 'Reindel' },
+    { platform: 'leetcode', label: 'LeetCode', url: 'https://leetcode.com/u/Reindel', handle: 'Reindel' },
   ],
   // TODO: Add later only when supplied: kaggle, huggingface, instagram, facebook, x.
   footerLine: 'Reindel Andrada',
@@ -37,6 +37,7 @@ export const site = {
     linkedin: 'LinkedIn',
     resume: 'Resume',
     homeTitle: 'Selected work',
+    viewProject: 'View project',
     homeProjectsLabel: 'Selected projects',
     backgroundTitle: 'Background',
     moreAboutMe: 'More about me',
@@ -183,6 +184,7 @@ export const about = {
     program: 'BS in Computer Science',
     years: '2025 — present',
     note: 'DOST-SEI Undergraduate Scholar · DataCamp Data x Engineering Pilipinas Scholar',
+    scholarships: ['DOST-SEI Undergraduate Scholar', 'DataCamp Data x Engineering Pilipinas Scholar'],
     coordinates: [14.587079, 120.9844868],
   },
   tools: ['Python', 'C++', 'Java', 'Mathematics'],
