@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
 import { about, certificates, projects, site } from './data';
+import { PlatformIcon } from './components/icons';
 
 const LazyLocationMap = lazy(() => import('./components/LocationMap'));
 const LazyProjectView = lazy(() => import('./views/ProjectView'));
@@ -140,10 +141,52 @@ function Header({ route, theme, onToggleTheme, navigate }) {
   </>;
 }
 
+function accountAccessibleName(account) {
+  const handle = account.handle ? `, ${account.handle}` : '';
+  return `${account.label}${handle}, ${site.copy.opensInNewTab}`;
+}
+
+function externalAccountProps(account) {
+  return {
+    href: account.url,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    'aria-label': accountAccessibleName(account),
+  };
+}
+
 function ProjectIcon({ project, size = 'large' }) {
   return project.icon
-    ? <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="64" height="64" loading="lazy" />
+    ? <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="64" height="64" loading="eager" />
     : <span className={`project-icon project-icon-${size} project-icon-fallback`} role="img" aria-label={`${project.title} — ${site.copy.projectFallback}`}>{project.initial}</span>;
+}
+
+function ProjectMedia({ project }) {
+  const rawSource = project.kind === 'mobile'
+    ? project.screens?.[0]
+    : project.cover
+      ? { src: project.cover, alt: `${project.title} project visual` }
+      : null;
+  const source = typeof rawSource === 'string' ? { src: rawSource, alt: `${project.title} project visual` } : rawSource;
+
+  if (!source) return <span className="project-row-initial" aria-hidden="true">{project.initial}</span>;
+
+  const image = <img src={source.src} alt={source.alt} width="640" height="360" loading="eager" />;
+  if (project.kind === 'mobile') {
+    return <span className="project-row-media project-row-media-mobile" aria-hidden="true">
+      <span className="project-phone project-phone-back">{image}</span>
+      <span className="project-phone project-phone-front">{image}</span>
+    </span>;
+  }
+
+  if (project.kind === 'web') {
+    return <span className="project-row-media project-row-media-browser" aria-hidden="true">
+      <span className="browser-bar"><i /><i /><i /></span>
+      {image}
+    </span>;
+  }
+
+  return <span className="project-row-media project-row-media-vision" aria-hidden="true">{image}</span>;
 }
 
 function CopyEmail() {
@@ -167,11 +210,11 @@ function CopyEmail() {
   };
 
   return <span className="email-action">
-    <a className="text-link" href={`mailto:${site.email}`}>{site.email} <ArrowUpRight size={18} /></a>
+    <a className="email-link" href={`mailto:${site.email}`}>{site.email} <ArrowUpRight size={18} aria-hidden="true" /></a>
     <button className="copy-button" type="button" onClick={copy} aria-label={site.copy.copyEmail}>
       {copied ? <Check size={16} /> : <Copy size={16} />}
     </button>
-    <span className="copy-status" role="status">{copied ? site.copy.copied : error ? site.copy.copyFailed : ''}</span>
+    <span className="copy-status" role="status" aria-live="polite">{copied ? site.copy.copied : error ? site.copy.copyFailed : ''}</span>
   </span>;
 }
 
@@ -196,14 +239,54 @@ function Portrait() {
   return <div className="profile-monogram" role="img" aria-label={site.copy.portraitFallback}>{site.monogram}</div>;
 }
 
+function AccountIconRow() {
+  const accounts = site.accounts.filter((account) => account.url);
+  if (!accounts.length) return null;
+
+  return <div className="account-icon-row" aria-label={site.copy.accountsTitle}>
+    {accounts.map((account) => <a
+      className="account-icon-button"
+      key={account.platform + account.url}
+      data-tooltip={account.label}
+      title={account.label}
+      {...externalAccountProps(account)}
+    >
+      <PlatformIcon platform={account.platform} />
+    </a>)}
+  </div>;
+}
+
+function AccountRows({ className = '' }) {
+  const accounts = site.accounts.filter((account) => account.url);
+  if (!accounts.length) return null;
+
+  return <div className={`account-rows ${className}`.trim()}>
+    {accounts.map((account) => <a className="account-row" key={account.platform + account.url} {...externalAccountProps(account)}>
+      <span className="account-row-icon"><PlatformIcon platform={account.platform} /></span>
+      <span className="account-row-copy">
+        <strong>{account.label}</strong>
+        {account.handle && <span>{account.handle}</span>}
+      </span>
+      <ArrowUpRight size={18} aria-hidden="true" />
+    </a>)}
+  </div>;
+}
+
+function ResumeLink() {
+  if (!site.resume?.url) return null;
+  return <a className="text-link resume-link" href={site.resume.url}>{site.resume.label || site.copy.resume} <ArrowUpRight size={18} aria-hidden="true" /></a>;
+}
+
 function ProjectRow({ project }) {
-  return <a className="home-project-row" href={`#/${project.slug}`} style={{ backgroundColor: project.color, color: project.onColor }}>
+  return <a className="home-project-row" href={`#/${project.slug}`} style={{ backgroundColor: project.color, color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor }}>
     <ProjectIcon project={project} size="row" />
     <span className="project-row-copy">
       <strong>{project.title}</strong>
+      <small className="project-context">{project.context}</small>
       <span>{project.oneLiner}</span>
       <span className="chip-row">{project.stack.slice(0, 3).map((tech) => <span className="chip" key={tech}>{tech}</span>)}</span>
     </span>
+    <ProjectMedia project={project} />
     <ArrowUpRight className="row-arrow" size={22} aria-hidden="true" />
   </a>;
 }
@@ -212,22 +295,46 @@ function HomeView({ navigate }) {
   useViewFocus();
 
   return <section className="view view-home" aria-labelledby="view-heading">
-    <div className="container home-layout">
-      <div className="home-identity">
-        <div className="profile-line"><Portrait /><span>{site.location}{site.availability ? ` · ${site.availability}` : ''}</span></div>
-        <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
-        <p className="home-sentence">{site.sentence}</p>
-        <div className="home-actions">
-          <button className="button button-primary" type="button" onClick={() => navigate({ type: 'contact' })}>{site.copy.getInTouch} <ArrowRight size={18} /></button>
-          <a className="text-link" href={`mailto:${site.email}`}>{site.copy.email} <ArrowUpRight size={18} /></a>
-          {site.resume && <a className="text-link" href={site.resume.url}>{site.copy.resume} <ArrowUpRight size={18} /></a>}
-          <a className="text-link" href={site.links.github} target="_blank" rel="noreferrer">{site.copy.github} <ArrowUpRight size={18} /></a>
+    <div className="home-first-screen">
+      <div className="container home-layout">
+        <div className="home-identity">
+          <div className="profile-line"><Portrait /><span>{site.location}{site.availability ? ` · ${site.availability}` : ''}</span></div>
+          <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
+          <p className="home-sentence">{site.sentence}</p>
+          <div className="home-actions">
+            <button className="button button-primary" type="button" onClick={() => navigate({ type: 'contact' })}>{site.copy.getInTouch} <ArrowRight size={18} aria-hidden="true" /></button>
+          </div>
+          <AccountIconRow />
+          <ResumeLink />
+        </div>
+        <div className="home-projects" aria-label={site.copy.homeProjectsLabel}>
+          <div className="home-projects-heading"><span>{site.copy.homeTitle}</span><span>{projects.length}</span></div>
+          {projects.map((project) => <ProjectRow key={project.slug} project={project} />)}
         </div>
       </div>
-      <div className="home-projects" aria-label={site.copy.homeProjectsLabel}>
-        <div className="home-projects-heading"><span>{site.copy.homeTitle}</span><span>{projects.length}</span></div>
-        {projects.map((project) => <ProjectRow key={project.slug} project={project} />)}
+    </div>
+    <div className="home-lower">
+      <div className="container home-lower-grid">
+        <section className="home-background" aria-labelledby="background-title">
+          <h2 id="background-title">{site.copy.backgroundTitle}</h2>
+          {about.education && <p className="education-line">{about.education.school} <span aria-hidden="true">·</span> {about.education.program} <span aria-hidden="true">·</span> {about.education.years}</p>}
+          {certificates.length > 0 && <div className="home-certificates">
+            {certificates.slice(0, 3).map((certificate) => <div className="home-certificate-row" key={certificate.title}>
+              <span><strong>{certificate.title}</strong><small>{certificate.issuer}</small></span>
+              <span>{certificate.year}</span>
+            </div>)}
+          </div>}
+          {about.tools?.length > 0 && <p className="tools-line"><strong>{site.copy.tools}</strong> {about.tools.join(', ')}</p>}
+          <a className="text-link" href="#/about">{site.copy.moreAboutMe} <ArrowRight size={18} aria-hidden="true" /></a>
+        </section>
+        {(site.email || site.accounts.some((account) => account.url) || site.resume?.url) && <section className="home-contact-closer" aria-labelledby="contact-closer-title">
+          <h2 id="contact-closer-title">{site.copy.contactCloserTitle}</h2>
+          {site.email && <CopyEmail />}
+          <AccountRows />
+          <ResumeLink />
+        </section>}
       </div>
+      <footer className="site-footer"><div className="container"><span>{site.footerLine}</span><span>{new Date().getFullYear()}</span></div></footer>
     </div>
   </section>;
 }
@@ -275,11 +382,8 @@ function ContactView() {
       <p className="contact-intro">{site.email}</p>
       <CopyEmail />
       {site.availability && <p className="contact-availability">{site.availability}</p>}
-      <div className="contact-links">
-        <a className="text-link" href={site.links.github} target="_blank" rel="noreferrer">{site.copy.github} <ArrowUpRight size={18} /></a>
-        <a className="text-link" href={site.links.linkedin} target="_blank" rel="noreferrer">{site.copy.linkedin} <ArrowUpRight size={18} /></a>
-        {site.resume && <a className="text-link" href={site.resume.url}>{site.copy.resume} <ArrowUpRight size={18} /></a>}
-      </div>
+      <AccountRows className="contact-links contact-account-rows" />
+      <ResumeLink />
     </div>
   </section>;
 }

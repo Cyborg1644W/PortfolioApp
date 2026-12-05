@@ -45,25 +45,23 @@ Mobile: slim top bar (wordmark + theme toggle) and a fixed bottom tab bar with W
 No floating dock. Footer: none on desktop views; one line (name + year) at the end of About.
 
 ## Home
-Desktop grid: 5 cols identity (left) / 7 cols projects (right), vertically filling the space under the header.
-Must fit without scrolling at 1440x900 and 1280x720.
-Left column (top to bottom):
+<!-- REVIEW: Stage 2 changes Home from a single viewport requirement to a first screen plus a short readable continuation. -->
+Desktop grid: 5 cols identity (left) / 7 cols projects (right), with the first screen sized under the header to leave a 64-96px peek of the next block when the viewport height is at least 800px.
+Home no longer has to fit without scrolling. The first screen should fit within the viewport minus the peek; a short below-the-fold area follows. Navigation remains view-based and never depends on scrolling between sections. Never clip the page to force a fit; small windows, zoom, and large text scroll normally.
+Left column (top to bottom): portrait + location line, name, one sentence, primary "Get in touch" button, account icon row, then a Resume text link only when resume.pdf exists.
 - Portrait (4:5, 112px wide, 14px radius, natural, no filters, eager) beside a small line:
   "Taguig, Philippines" (+ availability ONLY if data.js has it). If me.jpg is missing show a display-font monogram "RA" on --surface.
-- The name (two lines), then ONE sentence (max 22 words) // REVIEW:
-  "I'm a computer science student at TUP in Taguig. I build machine learning and app projects, and I'm studying AI security."
-- Buttons: primary "Get in touch" (opens the Contact sheet). Text links: Resume (only if resume.pdf exists), GitHub.
+- The name is two lines and the sentence is one plain first-person line (max 22 words) from data.js.
+- Account buttons are 48px with 14px radius, labelled, keyboard-operable, and render only when an account URL exists.
 Right column: three full-width colour rows (grid-rows-3, 16px gap, row min-height 168px, max 260px, radius 28px, padding 28px).
-Each row is one <a href="#/slug">: icon 56px, title (display, 2-2.75rem), one-liner (17px, max 2 lines),
-up to 3 stack chips, and a small arrow at the bottom right.
+Each row is one <a href="#/slug">: icon 56px, title (display, 2-2.75rem), context label, one-liner, up to 3 stack chips, and a small arrow at the bottom right.
 Media peek on the right ~45% of the row, clipped by the row, varies by kind:
   web = top of a browser frame with the cover image; mobile = top of 2 staggered phone frames from screens[];
   vision = rounded frame with the cover image (video only inside the project view).
 Frames are CSS, not baked-in mockups. Hover/focus: row shifts 4px, media lifts 6px (300ms).
-Fallbacks: no icon = rounded square with the initial; no media = text takes the full row. No grey placeholder boxes.
-Mobile Home (390x844): top bar, portrait 72px + location line, name, sentence, full-width primary button,
-then three compact rows (112px: icon 56 + title + one-liner on one line + chevron, no media).
-The first screen must show name, sentence, button and the first project row. Further content scrolls normally.
+Fallbacks: no icon = rounded squircle with the initial; no media = a huge display-font initial tinted with color-mix(in srgb, var(--onColor) 14%, transparent), bleeding off the row edge. The initial is decorative, not a placeholder box, and all row copy remains readable.
+Mobile Home (390x844): top bar, portrait 72px + location line, name, sentence, full-width primary button, account icon row (48px buttons, 12px gap, wrapping), then three compact project rows (112px: icon 56 + title + one-liner on one line + chevron, no media). The first screen must show name, sentence, button, and at least the top of the first project row. Further content scrolls normally.
+Below the fold, Block A is Background: one education line, the 3 most recent certificates with hairline dividers, tools as one line, and a "More about me" link to #/about. Block B is a contact closer with the large email link, copy feedback, every available account as a labelled row, and Resume only when it exists. Missing data hides its block. Footer is one line with name + year. On desktop, the complete continuation is about one viewport tall.
 
 ## Project view
 Desktop: the whole view is one colour panel (project.color, radius 28px, 8px inset from the edges), fits 1440x900.

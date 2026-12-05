@@ -17,11 +17,12 @@ export const site = {
     { id: 'about', label: 'About', href: '#/about' },
     { id: 'contact', label: 'Contact', href: '#/contact' },
   ],
-  links: {
-    github: 'https://github.com/Cyborg1644W',
-    linkedin: 'https://linkedin.com/in/reindelandrada',
-    leetcode: 'https://leetcode.com/u/Reindel',
-  },
+  accounts: [
+    { platform: 'github', label: 'GitHub', url: 'https://github.com/Cyborg1644W', handle: 'Cyborg1644W' },
+    { platform: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/in/reindelandrada', handle: 'reindelandrada' },
+    { platform: 'other', label: 'LeetCode', url: 'https://leetcode.com/u/Reindel', handle: 'Reindel' },
+  ],
+  // TODO: Add later only when supplied: kaggle, huggingface, instagram, facebook, x.
   footerLine: 'Reindel Andrada',
   copy: {
     skip: 'Skip to content',
@@ -37,6 +38,11 @@ export const site = {
     resume: 'Resume',
     homeTitle: 'Selected work',
     homeProjectsLabel: 'Selected projects',
+    backgroundTitle: 'Background',
+    moreAboutMe: 'More about me',
+    accountsTitle: 'Accounts',
+    contactCloserTitle: 'Contact',
+    opensInNewTab: 'opens in new tab',
     projectFallback: 'Project visual coming soon',
     portraitFallback: 'Portrait not supplied',
     allProjects: 'All projects',
@@ -79,8 +85,9 @@ export const projects = [
     oneLiner: 'Forecasts Philippine household spending from socioeconomic data.',
     status: 'Bootcamp capstone · 2025',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
-    color: '#D7D0C3',
-    onColor: '#171716',
+    // TODO: Replace with the dominant colour from the supplied EconoMind icon when it exists.
+    color: '#1F4FFF',
+    onColor: '#FFFFFF',
     icon: null, // TODO: /assets/projects/economind/icon.png
     cover: null, // TODO: /assets/projects/economind/cover.png
     video: null,
@@ -109,8 +116,9 @@ export const projects = [
     oneLiner: 'An offline-first Android timer for students tracking focused study sessions.',
     status: 'Internal testing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
-    color: '#D3D7C8',
-    onColor: '#171716',
+    // TODO: Replace with the dominant colour from the supplied Pawi icon when it exists.
+    color: '#FF5A36',
+    onColor: '#111111',
     icon: null, // TODO: /assets/projects/pawi/icon.png
     cover: null,
     video: null,
@@ -139,8 +147,9 @@ export const projects = [
     oneLiner: 'Recognizes alphanumeric hand gestures and translates them into text.',
     status: 'Ongoing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
-    color: '#D4CFD8',
-    onColor: '#171716',
+    // TODO: Replace with the dominant colour from the supplied From gesture to text icon when it exists.
+    color: '#0FA37F',
+    onColor: '#111111',
     icon: null, // TODO: /assets/projects/gesture-to-text/icon.png
     cover: null, // TODO: /assets/projects/gesture-to-text/cover.png
     video: null, // TODO: /assets/projects/gesture-to-text/demo.mp4
