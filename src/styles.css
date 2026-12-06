@@ -596,7 +596,7 @@ main, .route-view { min-height: calc(100svh - 56px); }
 .home-project-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 220px;
+  min-height: 180px;
   max-height: 240px;
   padding: 32px;
   overflow: visible;
@@ -688,11 +688,11 @@ main, .route-view { min-height: calc(100svh - 56px); }
 }
 @supports not (backdrop-filter: blur(1px)) {
   .site-header, .mobile-tabbar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .home-project-row .row-arrow { background: rgb(255 255 255 / .22); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .home-project-row .row-arrow { border-color: var(--line); background: var(--surface); box-shadow: none; color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .site-header, .mobile-tabbar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .home-project-row .row-arrow { background: rgb(255 255 255 / .22); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .home-project-row .row-arrow { border-color: var(--line); background: var(--surface); box-shadow: none; color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 .home-lower { padding-top: 0; border-top: 0; }
@@ -716,6 +716,8 @@ main, .route-view { min-height: calc(100svh - 56px); }
 .about-copy { position: sticky; top: 80px; align-self: start; }
 .about-details { position: static; }
 .education-card { padding: 32px; border: 0; border-radius: 24px; background: var(--surface); box-shadow: none; }
+:root[data-theme='dark'] .education-card,
+:root[data-theme='dark'] .home-contact-closer { border: 1px solid var(--line); }
 .certificate-row { min-height: 56px; padding-block: 12px; font-size: 17px; }
 .certificate-row small { font-size: 14px; }
 .scholarship-list { color: var(--ink); font-size: 16px; }
@@ -761,7 +763,7 @@ main, .route-view { min-height: calc(100svh - 56px); }
   .home-sentence { max-width: 100%; }
   .home-actions .button-primary { width: 100%; }
   .home-projects { margin-top: 48px; }
-  .home-project-row { min-height: 220px; max-height: none; padding: 24px; }
+  .home-project-row { min-height: 180px; max-height: none; padding: 24px; }
   .home-project-row .project-row-copy { padding-right: 56px; }
   .home-project-row .project-row-copy > span.project-one-liner,
   .home-project-row .project-row-copy > span.project-stack-line {
