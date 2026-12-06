@@ -12,21 +12,18 @@
 ## Identity: monochrome page, colour belongs to the work
 UI chrome is neutral. Each project supplies its colour (project.color), sampled from its icon
 (most saturated dominant colour; tell me if it's muddy). No site-wide accent colour.
-Choose onColor (light/dark text) per project to pass WCAG AA 4.5:1. No icon yet = neutral placeholder + TODO.
+Choose onColor per project to pass WCAG AA 4.5:1. No icon yet = omit the icon and keep the copy aligned + TODO.
 
 ## Tokens (CSS variables in src/styles.css; Tailwind theme reads them)
-Light: --bg #F5F5F2  --surface #FFFFFF  --surface-1 #FAFAF7  --surface-2 #F2F2ED  --ink #111111  --muted #5C5C56  --line #E1E1DA  --line-strong #BDBDB5  --highlight rgb(255 255 255 / .8)
-Dark:  --bg #0E0E0D  --surface #171716  --surface-1 #1E1E1C  --surface-2 #262624  --ink #F2F2EE  --muted #A3A39B  --line #2A2A27  --line-strong #484842  --highlight rgb(255 255 255 / .06)
-Default follows prefers-color-scheme; the toggle persists. Verify AA on every text/background pair.
-Primary button: ink fill, bg-coloured text, 52px tall, 14px radius. Secondary: 1px ink outline.
-Links: underlined, 2px thickness, 4px offset. Focus ring: 2px ink + 2px offset (white on colour panels).
-Radius: project panels 28px, cards 20px, media 14px, app icons ~22% squircle.
-Shadows: none, except media on panels: 0 24px 48px -24px rgb(0 0 0 / .35).
+Light: --bg #F5F5F7  --surface #FFFFFF  --surface-2 #FAFAFC  --ink #1D1D1F  --muted #6E6E73  --line rgb(0 0 0 / .10)
+Dark:  --bg #000000  --surface #1C1C1E  --surface-2 #2C2C2E  --ink #F5F5F7  --muted #A1A1A6  --line rgb(255 255 255 / .12)
+Default follows prefers-color-scheme; both themes are first-class. Verify AA on every text/background pair.
+Radii: tiles 28px, cards 24px, buttons pill (999px), icon buttons circle.
+Progressive enhancement: @supports (corner-shape: squircle) gives tiles, cards and icons corner-shape: squircle with radius +4px.
 
 ## Type
-Display: Bricolage Grotesque variable, 700, tracking -0.035em. Body: Instrument Sans 17px / 1.6, max 62ch.
-Mono (stack chips only): JetBrains Mono 12px. Nothing under 14px except mono chips. No all-caps microtext.
-Name: clamp(3.5rem, 7.2vw, 7rem) / 0.9, two lines. View titles: clamp(2.25rem, 5vw, 4rem) / 1.
+Self-host the Latin subset of Inter Variable as WOFF2 with font-display: swap. Use the opsz axis only if the package provides it. Preload the weights used above the fold and remove previous families and their files.
+Inter Variable only. Name: 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. Sentence: 21px/1.4, --ink. View titles: 600, clamp(2.25rem, 4.5vw, 3.5rem), -0.03em. Body: 17px/1.47. Secondary: 14-15px in --muted. Section labels: 14px, 600, sentence case, never all caps. Mono is for stack lines only, 13px. Nothing under 14px except mono. Use text-wrap: balance on headings and pretty on paragraphs.
 
 ## Routes (hash-based, no server config)
 #/                    Home
@@ -36,31 +33,25 @@ Name: clamp(3.5rem, 7.2vw, 7rem) / 0.9, two lines. View titles: clamp(2.25rem, 5
 Unknown routes go to Home. Redirect old hashes: #identity > #/, #work > #/, #foundations > #/about, #contact > #/contact.
 
 ## App shell
-Desktop header (72px, solid --bg, bottom border, no blur): left wordmark "Reindel Andrada" (display font, links Home);
-right: Work (Home), About, "Contact" (secondary button, opens sheet), theme toggle.
-Current view is marked with aria-current="page" and an underline.
-Keep the pull-cord toggle on desktop only as the one playful detail; on touch it is a plain button.
-Mobile: slim top bar (wordmark + theme toggle) and a fixed bottom tab bar with Work, About, Contact
-(48px+ targets, safe-area padding, solid background, labels always visible).
+Desktop header (56px, sticky): left wordmark "Reindel Andrada" (17px/600, links Home); right: Work, About, Contact (pill button, 36px tall) and the 40px theme icon button.
+Header background is color-mix(in srgb, var(--bg) 72%, transparent) with saturate(180%) blur(20px) and a 1px bottom border var(--line). Active link is --ink, others are --muted, with no underline.
+Mobile: slim top bar (wordmark + theme toggle) and a floating bottom tab bar with 16px side margins, bottom max(12px, env(safe-area-inset-bottom)), 64px height, the same glass treatment and labels always visible. Targets are at least 48px. Add bottom padding to views so nothing hides behind it.
 No floating dock. Footer: none on desktop views; one line (name + year) at the end of About.
+Glass is allowed ONLY on the sticky header, the mobile tab bar and the arrow chip. Content surfaces are solid.
+Fallbacks: when backdrop-filter is unavailable or prefers-reduced-transparency is enabled, use solid --surface. Verify text over the header remains AA while content scrolls beneath it.
 
 ## Home
-<!-- REVIEW: Stage 2 changes Home from a single viewport requirement to a first screen plus a short readable continuation. -->
-Desktop grid: 5 cols identity (left) / 7 cols projects (right), with the first screen sized under the header to leave a 64-96px peek of the next block when the viewport height is at least 800px.
+<!-- REVIEW: Stage 2.7 keeps view-based navigation while refining the first screen and short readable continuation. -->
+Desktop grid: 5 cols identity (left) / 7 cols projects (right), with the first screen sized under the header to leave an 80-120px peek of the next block when the viewport height is at least 800px.
 Home no longer has to fit without scrolling. The first screen should fit within the viewport minus the peek; a short below-the-fold area follows. Navigation remains view-based and never depends on scrolling between sections. Never clip the page to force a fit; small windows, zoom, and large text scroll normally.
-Left column (top to bottom): portrait + location line, name, one sentence, primary "Get in touch" button, account icon row, then a Resume text link only when resume.pdf exists.
-- Portrait (4:5, 112px wide, 14px radius, natural, no filters, eager) beside a small line:
-  "Taguig, Philippines" (+ availability ONLY if data.js has it). If me.jpg is missing show a display-font monogram "RA" on --surface.
-- The name is two lines and the sentence is one plain first-person line (max 22 words) from data.js.
-- Account buttons are 48px with 14px radius, labelled, keyboard-operable, and render only when an account URL exists.
-Right column: three full-width colour rows (grid-rows-3, 16px gap, row min-height 168px, max 260px, radius 28px, padding 28px).
-Each row is one <a href="#/slug">: icon 56px, title (display, 2-2.75rem), context label, one-liner, up to 3 stack chips, and a small arrow at the bottom right.
-Media peek on the right ~45% of the row, clipped by the row, varies by kind:
-  web = top of a browser frame with the cover image; mobile = top of 2 staggered phone frames from screens[];
-  vision = rounded frame with the cover image (video only inside the project view).
-Frames are CSS, not baked-in mockups. Hover/focus: row shifts 4px, media lifts 6px (300ms).
-Fallbacks: no icon = rounded squircle with the initial; no media = a huge display-font initial tinted with color-mix(in srgb, var(--onColor) 14%, transparent), bleeding off the row edge. The initial is decorative, not a placeholder box, and all row copy remains readable.
-Mobile Home (390x844): top bar, portrait 72px + location line, name, sentence, full-width primary button, account icon row (48px buttons, 12px gap, wrapping), then three compact project rows (112px: icon 56 + title + one-liner on one line + chevron, no media). The first screen must show name, sentence, button, and at least the top of the first project row. Further content scrolls normally.
+Left column (top to bottom): location line, name, one sentence, primary "Get in touch" button, account icon row, then a Resume text link only when resume.pdf exists. Remove the portrait tile unless public/assets/me.jpg exists; never use a monogram fallback.
+- Location is 14px --muted on the same baseline as the "Selected work" label. The name top edge aligns with the first project tile. Name-to-sentence spacing is 24px, sentence-to-buttons 32px, and buttons-to-icons 24px.
+- The name is 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. The sentence is 21px/1.4 in --ink from data.js.
+- Primary action is a 48px pill. Secondary actions are text links with a chevron and no underline until hover. Account buttons are 44px circles with --surface fill and no border, labelled through tooltips and aria-labels, and render only when an account URL exists.
+Right column: three full-width colour tiles sharing the available height with minmax(180px, 1fr) and max 240px, 16px gap, radius 28px, 32px padding.
+Each row is one <a href="#/slug">: a 56px icon only when public/assets/projects/<slug>/icon.png exists, context label, one-line title, one-liner up to two lines, one plain 13px mono stack line and a 48px arrow chip at bottom right.
+Tiles use flat colour plus one soft top-left highlight, a 1px white border at .08 opacity and no shadow or grain. Remove stack chips, initial-letter art and initial-letter fallbacks. Tile hover is brightness +4% only. Entry is a once-only fade and 8px rise with 80ms stagger; nothing else animates on Home.
+Mobile Home (390x844): top bar, location line, name, sentence, full-width primary button, account icon row, then three compact project rows. The first screen must show name, sentence, button and at least the top of the first project row. Further content scrolls normally.
 Below the fold, Block A is Background: one education line, the 3 most recent certificates with hairline dividers, tools as one line, and a "More about me" link to #/about. Block B is a contact closer with the large email link, copy feedback, every available account as a labelled row, and Resume only when it exists. Missing data hides its block. Footer is one line with name + year. On desktop, the complete continuation is about one viewport tall.
 
 ## Project view
@@ -85,7 +76,7 @@ tab content. Reading scroll is fine here.
 Height under 900px: the page scrolls normally; never shrink text below spec.
 
 ## About view
-Desktop 6 / 6 cols, fits 1440x900 and 1280x720.
+Desktop 6 / 6 cols, fits 1440x900 and 1280x720. The left column is sticky.
 Left: title "About", 2-3 short first-person paragraphs from data.js, tools as one line of text
 (Python, C++, Java, Mathematics; no skill bars), buttons: Resume (if it exists) and "Where I study".
 Right: Education as one entry card (surface); certificates as list rows with hairline dividers
@@ -115,7 +106,7 @@ project: slug, title, kind('web'|'mobile'|'vision'), context, oneLiner, problem,
 Default kinds (confirm from data.js, flag // REVIEW): EconoMind = web, Pawi = mobile, From gesture to text = vision.
 
 ## Banned
-Glassmorphism, backdrop-blur except ONE component: the arrow chip on project rows (see 2), gradient text, glows, neon, emoji, an icon in every card header, "01 /" numbering,
+Glassmorphism, backdrop-blur except the sticky header, mobile tab bar and arrow chip, gradient text, glows, neon, emoji, an icon in every card header, "01 /" numbering,
 monospace decoration or microtext, edge ruler ticks, corner microtext ("Personal portfolio / 2026", "Thoughtfully built..."),
 hex-scramble, pointer-following light, floating dock, long single-page scrolling between sections,
 3-equal-column feature grids, pill badges everywhere, slogans, parallel triplets,
@@ -124,8 +115,7 @@ and the words "thoughtfully", "passionate", "journey", "intersection".
 ## Performance
 LCP < 2.5s on throttled mobile. Video preload="none". Code-split the map and the project view.
 
-## Stage 2.5 polish constraints
-The shipped warm-charcoal dark palette above is the source of truth. Elevation uses `--surface-1` and
-`--surface-2`; strong separators use `--line-strong`; inset top highlights use `--highlight`.
-Minimum text size is 14px everywhere except 12px mono stack chips. The only glass treatment is the project-row
-arrow chip. All other surfaces remain solid and use the elevation tokens without blur or translucency.
+## Stage 2.7 Apple-grade pass constraints
+The neutral light and dark tokens above are the source of truth. Inter Variable is the only primary typeface.
+Minimum text size is 14px everywhere except 13px mono stack lines. Content surfaces are solid.
+Glass is allowed ONLY on the sticky header, the mobile tab bar and the arrow chip. All fallbacks and reduced-transparency states use solid `--surface`.

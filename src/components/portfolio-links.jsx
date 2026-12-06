@@ -21,8 +21,6 @@ export function CopyEmail() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   const timer = useRef(null);
-  const [local, domain] = site.email.split('@');
-
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
@@ -40,7 +38,7 @@ export function CopyEmail() {
 
   return <span className="email-action">
     <a className="email-link" href={`mailto:${site.email}`}>
-      <span className="email-address">{local}@<wbr />{domain}</span>
+      <span className="email-address">{site.email}</span>
     </a>
     <button className="copy-button" type="button" onClick={copy} aria-label={site.copy.copyEmail}>
       {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -84,5 +82,5 @@ export function AccountRows({ className = '' }) {
 
 export function ResumeLink() {
   if (!site.resume?.url) return null;
-  return <a className="text-link resume-link" href={site.resume.url}>{site.resume.label || site.copy.resume} <ArrowUpRight size={18} aria-hidden="true" /></a>;
+  return <a className="text-link resume-link" href={site.resume.url}>{site.resume.label || site.copy.resume} <span aria-hidden="true">{site.copy.chevron}</span></a>;
 }

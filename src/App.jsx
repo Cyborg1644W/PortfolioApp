@@ -133,9 +133,8 @@ function Header({ route, theme, onToggleTheme, navigate }) {
 }
 
 function ProjectIcon({ project, size = 'large' }) {
-  return project.icon
-    ? <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="64" height="64" loading="eager" />
-    : <span className={`project-icon project-icon-${size} project-icon-fallback`} role="img" aria-label={`${project.title} — ${site.copy.projectFallback}`}>{project.initial}</span>;
+  if (!project.icon) return null;
+  return <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="56" height="56" loading="eager" />;
 }
 
 function ProjectMedia({ project }) {
@@ -146,7 +145,7 @@ function ProjectMedia({ project }) {
       : null;
   const source = typeof rawSource === 'string' ? { src: rawSource, alt: `${project.title} project visual` } : rawSource;
 
-  if (!source) return <span className="project-row-initial" aria-hidden="true">{project.initial}</span>;
+  if (!source) return null;
 
   const image = <img src={source.src} alt={source.alt} width="640" height="360" loading="eager" />;
   if (project.kind === 'mobile') {
@@ -170,29 +169,30 @@ function Portrait() {
   const [available, setAvailable] = useState(null);
 
   useEffect(() => {
+    if (!site.portrait) return undefined;
     const image = new window.Image();
     image.onload = () => setAvailable(true);
     image.onerror = () => setAvailable(false);
     image.src = site.portrait;
   }, []);
 
-  if (available === true) return <img className="profile-portrait" src={site.portrait} alt={site.portraitAlt} width="112" height="140" fetchPriority="high" />;
-  return <div className="profile-monogram" role="img" aria-label={site.copy.portraitFallback}>{site.monogram}</div>;
+  if (site.portrait && available === true) return <img className="profile-portrait" src={site.portrait} alt={site.portraitAlt} width="112" height="140" fetchPriority="high" />;
+  return null;
 }
 
-function ProjectRow({ project }) {
-  return <a className={`home-project-row home-project-row-${project.slug}`} href={`#/${project.slug}`} style={{ color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor }}>
-    <ProjectIcon project={project} size="row" />
+function ProjectRow({ project, index }) {
+  return <a className={`home-project-row home-project-row-${project.slug}${project.icon ? ' has-project-icon' : ''}`} href={`#/${project.slug}`} style={{ color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
+    {project.icon && <ProjectIcon project={project} size="row" />}
     <span className="project-row-copy">
       <strong>{project.title}</strong>
       <small className="project-context">{project.context}</small>
-      <span>{project.oneLiner}</span>
-      <span className="chip-row">{project.stack.slice(0, 3).map((tech) => <span className="chip" key={tech}>{tech}</span>)}</span>
+      <span className="project-one-liner">{project.oneLiner}</span>
+      <span className="project-stack-line">{project.stack.join(' · ')}</span>
     </span>
     <ProjectMedia project={project} />
     <span className="row-arrow" aria-hidden="true">
       <span className="row-arrow-label">{site.copy.viewProject}</span>
-      <ArrowUpRight size={20} />
+      <ArrowUpRight size={22} />
     </span>
   </a>;
 }
@@ -214,8 +214,8 @@ function HomeView({ navigate }) {
           <ResumeLink />
         </div>
         <div className="home-projects" aria-label={site.copy.homeProjectsLabel}>
-          <div className="home-projects-heading"><span>{site.copy.homeTitle}</span><span>{projects.length}</span></div>
-          {projects.map((project) => <ProjectRow key={project.slug} project={project} />)}
+          <div className="home-projects-heading"><span>{site.copy.homeTitle}</span></div>
+          {projects.map((project, index) => <ProjectRow key={project.slug} project={project} index={index} />)}
         </div>
       </div>
     </div>
