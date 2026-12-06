@@ -1,13 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { about, certificates, site } from '../data';
-import { useViewFocus } from '../hooks/useViewFocus';
 
 const LazyLocationMap = lazy(() => import('../components/LocationMap'));
 
 export default function AboutView({ theme }) {
   const [mapOpen, setMapOpen] = useState(false);
-  useViewFocus();
 
   return <section className="view view-about" aria-labelledby="view-heading">
     <div className="container about-layout">

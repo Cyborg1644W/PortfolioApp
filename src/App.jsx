@@ -1,9 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LazyMotion, m, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { about, certificates, projects, site } from './data';
 import { AccountIconRow, AccountRows, CopyEmail, ResumeLink } from './components/portfolio-links';
-import { useViewFocus } from './hooks/useViewFocus';
 
 const loadMotionFeatures = () => import('framer-motion').then(({ domAnimation }) => domAnimation);
 
@@ -198,8 +197,6 @@ function ProjectRow({ project, index }) {
 }
 
 function HomeView({ navigate }) {
-  useViewFocus();
-
   return <section className="view view-home" aria-labelledby="view-heading">
     <div className="home-first-screen">
       <div className="container home-layout">
@@ -256,6 +253,7 @@ export default function App() {
   });
   const reducedMotion = useReducedMotion();
   const [announcement, setAnnouncement] = useState('');
+  const initialRoute = useRef(true);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -267,9 +265,23 @@ export default function App() {
     document.title = `${site.name} — ${title}`;
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     setAnnouncement(title);
-    const focusHeading = window.setTimeout(() => document.querySelector('[data-view-heading]')?.focus({ preventScroll: true }), 0);
-    return () => window.clearTimeout(focusHeading);
-  }, [route]);
+    const shouldFocusHeading = !initialRoute.current;
+    initialRoute.current = false;
+    let focusTimeout;
+    if (shouldFocusHeading) {
+      const headingSelector = `.view-${route.type} [data-view-heading]`;
+      const focusHeading = () => {
+        const heading = document.querySelector(headingSelector);
+        if (heading) {
+          heading.focus({ preventScroll: true });
+          return;
+        }
+        focusTimeout = window.setTimeout(focusHeading, 25);
+      };
+      focusTimeout = window.setTimeout(focusHeading, 0);
+    }
+    return () => window.clearTimeout(focusTimeout);
+  }, [route.type, route.slug]);
 
   const project = route.type === 'project' ? PROJECT_BY_SLUG.get(route.slug) : null;
 

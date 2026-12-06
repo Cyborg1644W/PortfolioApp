@@ -623,7 +623,7 @@ main, .route-view { min-height: calc(100svh - 56px); }
 .home-project-row .project-context {
   display: block;
   margin: 0;
-  color: color-mix(in srgb, var(--project-on-color) 78%, transparent);
+  color: color-mix(in srgb, var(--project-on-color) 90%, transparent);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
@@ -643,7 +643,7 @@ main, .route-view { min-height: calc(100svh - 56px); }
   display: block;
   max-width: none;
   overflow: visible;
-  color: color-mix(in srgb, var(--project-on-color) 70%, transparent);
+  color: color-mix(in srgb, var(--project-on-color) 90%, transparent);
   font: 13px/1.35 var(--mono);
   white-space: nowrap;
 }
@@ -765,6 +765,7 @@ main, .route-view { min-height: calc(100svh - 56px); }
   .home-projects { margin-top: 48px; }
   .home-project-row { min-height: 180px; max-height: none; padding: 24px; }
   .home-project-row .project-row-copy { padding-right: 56px; }
+  .home-project-row .project-row-copy strong { white-space: normal; overflow-wrap: anywhere; }
   .home-project-row .project-row-copy > span.project-one-liner,
   .home-project-row .project-row-copy > span.project-stack-line {
     display: block !important;
