@@ -23,7 +23,7 @@ Progressive enhancement: @supports (corner-shape: squircle) gives tiles, cards a
 
 ## Type
 Self-host the Latin subset of Inter Variable as WOFF2 with font-display: swap. Use the opsz axis only if the package provides it. Preload the weights used above the fold and remove previous families and their files.
-Inter Variable only. Name: 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. Sentence: 21px/1.4, --ink. View titles: 600, clamp(2.25rem, 4.5vw, 3.5rem), -0.03em. Body: 17px/1.47. Secondary: 14-15px in --muted. Section labels: 14px, 600, sentence case, never all caps. Mono is for stack lines only, 13px. Nothing under 14px except mono. Use text-wrap: balance on headings and pretty on paragraphs.
+Inter Variable only. Name: 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. Sentence: 21px/1.4, --ink. View titles: 600, clamp(2.25rem, 4.5vw, 3.5rem), -0.03em. Body: 17px/1.47. Secondary: 14-15px in --muted. Section labels: 14px, 600, sentence case, never all caps. All visible text uses Inter Variable at 14px or larger. Use text-wrap: balance on headings and pretty on paragraphs.
 
 ## Routes (hash-based, no server config)
 #/                    Home
@@ -49,7 +49,7 @@ Left column (top to bottom): location line, name, one sentence, primary "Get in 
 - The name is 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. The sentence is 21px/1.4 in --ink from data.js.
 - Primary action is a 48px pill. Secondary actions are text links with a chevron and no underline until hover. Account buttons are 44px circles with --surface fill and no border, labelled through tooltips and aria-labels, and render only when an account URL exists.
 Right column: three full-width colour tiles sharing the available height with minmax(180px, 1fr) and max 240px, 16px gap, radius 28px, 32px padding.
-Each row is one <a href="#/slug">: a 56px icon only when public/assets/projects/<slug>/icon.png exists, context label, one-line title, one-liner up to two lines, one plain 13px mono stack line and a 48px arrow chip at bottom right.
+Each row is one <a href="#/slug">: a 56px icon only when public/assets/projects/<slug>/icon.png exists, context label, one-line title, one-liner up to two lines, one plain 14px Inter stack line and a 48px arrow chip at bottom right.
 Tiles use flat colour plus one soft top-left highlight, a 1px white border at .08 opacity and no shadow or grain. Remove stack chips, initial-letter art and initial-letter fallbacks. Tile hover is brightness +4% only. Entry is a once-only fade and 8px rise with 80ms stagger; nothing else animates on Home.
 Mobile Home (390x844): top bar, location line, name, sentence, full-width primary button, account icon row, then three compact project rows. The first screen must show name, sentence, button and at least the top of the first project row. Further content scrolls normally.
 Below the fold, Block A is Background: one education line, the 3 most recent certificates with hairline dividers, tools as one line, and a "More about me" link to #/about. Block B is a contact closer with the large email link, copy feedback, every available account as a labelled row, and Resume only when it exists. Missing data hides its block. Footer is one line with name + year. On desktop, the complete continuation is about one viewport tall.
@@ -117,7 +117,7 @@ LCP < 2.5s on throttled mobile. Video preload="none". Code-split the map and the
 
 ## Stage 2.7 Apple-grade pass constraints
 The neutral light and dark tokens above are the source of truth. Inter Variable is the only primary typeface.
-Minimum text size is 14px everywhere except 13px mono stack lines. Content surfaces are solid.
+Minimum text size is 14px everywhere. Content surfaces are solid.
 Glass is allowed ONLY on the sticky header, the mobile tab bar and the arrow chip. All fallbacks and reduced-transparency states use solid `--surface`.
 
 ## Stage 2.8 glass-polish overrides

@@ -216,8 +216,8 @@ function ProjectRow({ project, index }) {
   return <a ref={rowRef} className={`home-project-row home-project-row-${project.slug}${project.icon ? ' has-project-icon' : ''}`} href={`#/${project.slug}`} onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave} style={{ color: project.onColor, '--project-color': project.color, '--project-color-alt': project.colorAlt, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
     {project.icon && <ProjectIcon project={project} size="row" />}
     <span className="project-row-copy">
-      <strong>{project.title}</strong>
       <small className="project-context">{project.context}</small>
+      <strong>{project.title}</strong>
       <span className="project-one-liner">{project.oneLiner}</span>
       <span className="project-stack-line">{project.stack.join(' · ')}</span>
     </span>
