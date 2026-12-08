@@ -239,6 +239,15 @@ main { min-height: calc(100svh - 72px); }
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
+.home-project-row::after {
+  position: absolute;
+  z-index: 0;
+  inset: 1px;
+  border-radius: 27px;
+  background: linear-gradient(135deg, rgb(0 0 0 / .20), transparent 62%);
+  content: '';
+  pointer-events: none;
+}
 
 .home-project-row > * { position: relative; z-index: 1; }
 .home-project-row:hover, .home-project-row:focus-visible { filter: brightness(1.04); transform: none; }
