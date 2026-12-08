@@ -683,9 +683,11 @@ main, .route-view { min-height: calc(100svh - 56px); }
 .home-project-row .row-arrow svg { width: 22px; height: 22px; flex: 0 0 22px; stroke-width: 2; }
 .row-arrow-label { max-width: 0; opacity: 0; font: 600 14px/1 var(--body); white-space: nowrap; transition: max-width .28s var(--ease), opacity .16s ease .12s; }
 @media (hover: hover) {
-  .home-project-row:hover .row-arrow, .home-project-row:focus-visible .row-arrow { width: 142px; }
-  .home-project-row:hover .row-arrow-label, .home-project-row:focus-visible .row-arrow-label { max-width: 84px; opacity: 1; }
+  .home-project-row:hover .row-arrow { width: 142px; }
+  .home-project-row:hover .row-arrow-label { max-width: 84px; opacity: 1; }
 }
+.home-project-row:focus-visible .row-arrow { width: 142px; }
+.home-project-row:focus-visible .row-arrow-label { max-width: 84px; opacity: 1; }
 @supports not (backdrop-filter: blur(1px)) {
   .site-header, .mobile-tabbar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .home-project-row .row-arrow { border-color: var(--line); background: var(--surface); box-shadow: none; color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
