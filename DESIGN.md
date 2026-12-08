@@ -119,3 +119,11 @@ LCP < 2.5s on throttled mobile. Video preload="none". Code-split the map and the
 The neutral light and dark tokens above are the source of truth. Inter Variable is the only primary typeface.
 Minimum text size is 14px everywhere except 13px mono stack lines. Content surfaces are solid.
 Glass is allowed ONLY on the sticky header, the mobile tab bar and the arrow chip. All fallbacks and reduced-transparency states use solid `--surface`.
+
+## Stage 2.8 glass-polish overrides
+1. `backdrop-filter` is used ONLY on the sticky header, mobile tab bar, and arrow chip.
+2. Tiles are near-opaque and built from layered light; tile interiors may use restrained analogous colour orbs, but not blur filters.
+3. The no-glows/no-blobs ban is lifted for tile interiors ONLY. No refraction or displacement filters are added in this pass.
+4. No monospace is used anywhere, including stack lines. Inter Variable is the only rendered typeface.
+5. The Home identity block is vertically centred in the space between the Selected work row and the bottom of the tile stack; this replaces the name-top alignment rule.
+6. The arrow chip is the only glass surface in page content. When real screenshots exist, revisit refraction as a separate decision.
