@@ -179,83 +179,8 @@ function ProjectMedia({ project }) {
   return <span className="project-row-media project-row-media-vision" aria-hidden="true">{image}</span>;
 }
 
-function LiquidGlassFilters() {
-  const chipMapRef = useRef(null);
-  const pillMapRef = useRef(null);
-
-  useEffect(() => {
-    const brands = navigator.userAgentData?.brands || [];
-    const isChromium = brands.some(({ brand }) => /Chromium|Google Chrome/i.test(brand));
-    document.documentElement.classList.toggle('refract', isChromium);
-    if (!isChromium) return undefined;
-
-    const makeMap = (width, height) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      const context = canvas.getContext('2d');
-      const pixels = context.createImageData(canvas.width, canvas.height);
-
-      for (let y = 0; y < canvas.height; y += 1) {
-        for (let x = 0; x < canvas.width; x += 1) {
-          const nx = (x / Math.max(1, canvas.width - 1)) * 2 - 1;
-          const ny = (y / Math.max(1, canvas.height - 1)) * 2 - 1;
-          const edge = Math.min(1, Math.max(0, (Math.max(Math.abs(nx), Math.abs(ny)) - .35) / .65));
-          const index = (y * canvas.width + x) * 4;
-          pixels.data[index] = Math.round(128 - nx * edge * 46);
-          pixels.data[index + 1] = Math.round(128 - ny * edge * 46);
-          pixels.data[index + 2] = 128;
-          pixels.data[index + 3] = 255;
-        }
-      }
-      context.putImageData(pixels, 0, 0);
-      return canvas.toDataURL('image/png');
-    };
-
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      if (chipMapRef.current) chipMapRef.current.setAttribute('href', makeMap(48, 48));
-      if (pillMapRef.current) pillMapRef.current.setAttribute('href', makeMap(168, 48));
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('resize', schedule, { passive: true });
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
-    document.querySelectorAll('.row-arrow').forEach((chip) => observer?.observe(chip));
-
-    return () => {
-      window.removeEventListener('resize', schedule);
-      observer?.disconnect();
-      if (frame) window.cancelAnimationFrame(frame);
-      document.documentElement.classList.remove('refract');
-    };
-  }, []);
-
-  return <svg className="liquid-glass-filters" aria-hidden="true" focusable="false" width="0" height="0">
-    <defs>
-      <filter id="lg-chip" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
-        <feImage ref={chipMapRef} x="0" y="0" width="48" height="48" preserveAspectRatio="none" result="chip-map" />
-        <feDisplacementMap in="SourceGraphic" in2="chip-map" scale="22" xChannelSelector="R" yChannelSelector="G" result="chip-displaced" />
-        <feGaussianBlur in="chip-displaced" stdDeviation="1.5" result="chip-blur" />
-        <feColorMatrix in="chip-blur" type="saturate" values="1.6" />
-      </filter>
-      <filter id="lg-pill" x="-12%" y="-20%" width="124%" height="140%" colorInterpolationFilters="sRGB">
-        <feImage ref={pillMapRef} x="0" y="0" width="168" height="48" preserveAspectRatio="none" result="pill-map" />
-        <feDisplacementMap in="SourceGraphic" in2="pill-map" scale="22" xChannelSelector="R" yChannelSelector="G" result="pill-displaced" />
-        <feGaussianBlur in="pill-displaced" stdDeviation="1.5" result="pill-blur" />
-        <feColorMatrix in="pill-blur" type="saturate" values="1.6" />
-      </filter>
-    </defs>
-  </svg>;
-}
-
 function ProjectRow({ project, index }) {
-  return <a className="home-project-row" href={`#/${project.slug}`} style={{ backgroundColor: project.color, color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
+  return <a className={`home-project-row home-project-row-${project.slug}`} href={`#/${project.slug}`} style={{ backgroundColor: project.color, color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
     <ProjectIcon project={project} size="row" />
     <span className="project-row-copy">
       <strong>{project.title}</strong>
@@ -274,7 +199,8 @@ function HomeView({ navigate }) {
       <div className="container home-layout">
         <div className="home-identity">
           <div className="home-identity-content">
-            <div className="profile-line"><Portrait /><span>{site.location}{site.availability ? ` · ${site.availability}` : ''}</span></div>
+            <div className="profile-line"><Portrait /></div>
+            <p className="home-identity-eyebrow">{site.location}</p>
             <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
             <p className="home-sentence">{site.sentence}</p>
             <div className="home-actions">
@@ -313,7 +239,6 @@ function HomeView({ navigate }) {
       </div>
       <footer className="site-footer"><div className="container"><span>{site.footerLine}</span><span>{new Date().getFullYear()}</span></div></footer>
     </div>
-    <LiquidGlassFilters />
   </section>;
 }
 
