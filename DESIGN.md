@@ -23,7 +23,7 @@ Progressive enhancement: @supports (corner-shape: squircle) gives tiles, cards a
 
 ## Type
 Self-host the Latin subset of Inter Variable as WOFF2 with font-display: swap. Use the opsz axis only if the package provides it. Preload the weights used above the fold and remove previous families and their files.
-Inter Variable only. Name: 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. Sentence: 21px/1.4, --ink. View titles: 600, clamp(2.25rem, 4.5vw, 3.5rem), -0.03em. Body: 17px/1.47. Secondary: 14-15px in --muted. Section labels: 14px, 600, sentence case, never all caps. Mono is for stack lines only, 13px. Nothing under 14px except mono. Use text-wrap: balance on headings and pretty on paragraphs.
+Inter Variable only. Name: 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. Sentence: 21px/1.4, --ink. View titles: 600, clamp(2.25rem, 4.5vw, 3.5rem), -0.03em. Body: 17px/1.47. Secondary: 14-15px in --muted. Section labels: 14px, 600, sentence case, never all caps. All visible text uses Inter Variable at 14px or larger. Use text-wrap: balance on headings and pretty on paragraphs.
 
 ## Routes (hash-based, no server config)
 #/                    Home
@@ -49,7 +49,7 @@ Left column (top to bottom): location line, name, one sentence, primary "Get in 
 - The name is 600, clamp(3.25rem, 6.4vw, 6rem), line-height 1.0, tracking -0.035em. The sentence is 21px/1.4 in --ink from data.js.
 - Primary action is a 48px pill. Secondary actions are text links with a chevron and no underline until hover. Account buttons are 44px circles with --surface fill and no border, labelled through tooltips and aria-labels, and render only when an account URL exists.
 Right column: three full-width colour tiles sharing the available height with minmax(180px, 1fr) and max 240px, 16px gap, radius 28px, 32px padding.
-Each row is one <a href="#/slug">: a 56px icon only when public/assets/projects/<slug>/icon.png exists, context label, one-line title, one-liner up to two lines, one plain 13px mono stack line and a 48px arrow chip at bottom right.
+Each row is one <a href="#/slug">: a 56px icon only when public/assets/projects/<slug>/icon.png exists, context label, one-line title, one-liner up to two lines, one plain 14px Inter stack line and a 48px arrow chip at bottom right.
 Tiles use flat colour plus one soft top-left highlight, a 1px white border at .08 opacity and no shadow or grain. Remove stack chips, initial-letter art and initial-letter fallbacks. Tile hover is brightness +4% only. Entry is a once-only fade and 8px rise with 80ms stagger; nothing else animates on Home.
 Mobile Home (390x844): top bar, location line, name, sentence, full-width primary button, account icon row, then three compact project rows. The first screen must show name, sentence, button and at least the top of the first project row. Further content scrolls normally.
 Below the fold, Block A is Background: one education line, the 3 most recent certificates with hairline dividers, tools as one line, and a "More about me" link to #/about. Block B is a contact closer with the large email link, copy feedback, every available account as a labelled row, and Resume only when it exists. Missing data hides its block. Footer is one line with name + year. On desktop, the complete continuation is about one viewport tall.
@@ -117,5 +117,28 @@ LCP < 2.5s on throttled mobile. Video preload="none". Code-split the map and the
 
 ## Stage 2.7 Apple-grade pass constraints
 The neutral light and dark tokens above are the source of truth. Inter Variable is the only primary typeface.
-Minimum text size is 14px everywhere except 13px mono stack lines. Content surfaces are solid.
+Minimum text size is 14px everywhere. Content surfaces are solid.
 Glass is allowed ONLY on the sticky header, the mobile tab bar and the arrow chip. All fallbacks and reduced-transparency states use solid `--surface`.
+
+## Stage 2.8 glass-polish overrides
+1. `backdrop-filter` is used ONLY on the sticky header, mobile tab bar, and arrow chip.
+2. Tiles are near-opaque and built from layered light; tile interiors may use restrained analogous colour orbs, but not blur filters.
+3. The no-glows/no-blobs ban is lifted for tile interiors ONLY. No refraction or displacement filters are added in this pass.
+4. No monospace is used anywhere, including stack lines. Inter Variable is the only rendered typeface.
+5. The Home identity block is vertically centred in the space between the Selected work row and the bottom of the tile stack; this replaces the name-top alignment rule.
+6. The arrow chip is the only glass surface in page content. When real screenshots exist, revisit refraction as a separate decision.
+7. The specified muted context/stack alpha values did not meet 4.5:1 on the required tile colors, so rendered context and stack text use full `onColor`; hierarchy comes from size and weight.
+
+## Stage 2.9 matte tiles and glass arrow chip
+1. Home project tiles are matte content surfaces: flat project colour plus one faint `linear-gradient(160deg, rgb(255 255 255 / .06), transparent 50%)` highlight, optional 1px `rgb(255 255 255 / .06)` border, 28px radius, hidden overflow and isolation. No bevel, rim, sheen, specular tracking, inner shadow, cast colour shadow, orb, glow or pointer-following light. Tile hover changes brightness by 3% only; active scales to `.992`; reduced motion removes transitions.
+2. Glass is allowed only on the sticky header, mobile tab bar and arrow chip. The arrow chip may use the same-hue soft glow behind it so the translucent surface has something to frost. Real glass tiles are deferred until supplied project screenshots exist behind a translucent panel.
+3. The arrow chip is a 48px circle inset 24px from the tile edges. It uses uniform translucent white, a uniform 1px border, one top inset highlight and at most one soft shadow. Hover and keyboard focus expand it leftward into a content-sized pill with the complete `View project` label, the arrow nudged 2px up-right, and a visible tile focus ring. Touch keeps the circle and hides the label. Unsupported backdrop filtering, reduced transparency and reduced motion use solid/fallback states.
+4. The Home identity eyebrow is the location line from `site.location`, directly above the name with a 16px gap. The portrait/monogram remains a separate visual above it; the location no longer sits on the Selected work baseline. On desktop the identity block remains centred against the tile stack but is optically high with about 4vh bottom padding; below 1024px the layout stacks normally.
+5. Home account icon buttons remain 44px circles. Light theme uses `rgb(0 0 0 / .06)` with `rgb(0 0 0 / .10)` hover; dark theme uses `rgb(255 255 255 / .10)` with `rgb(255 255 255 / .16)` hover. Icon colour is `--ink`, with tooltips, accessible labels and visible focus rings.
+
+## Classic glass owner direction
+The owner chose the Stage 2 Home content treatment as the visual foundation and asked for Liquid Glass on the arrow chip. This replaces the Stage 2.9 matte-tile direction for Home only. The current sticky header, mobile tab bar, theme icon button, routes, About/Contact views, tokens, metadata and accessibility behavior stay unchanged.
+
+Home restoration is limited to the identity column, Selected work label/count, account icon style, and project tile content. The identity uses the real portrait when `public/assets/me.jpg` exists and an honest RA monogram fallback when it does not. Bricolage Grotesque is the display face for the Home name, tile titles, view titles, wordmark and contact email; Inter remains the body/UI face; JetBrains Mono is used only for tile stack chips.
+
+Home tiles stay flat project colours. They may have no rim gradient, sheen, specular effect, orb, bevel or cast shadow. The arrow chip is the only Home content glass surface because the ghost initial sits behind it; its only supporting effect is a localized, same-hue soft glow directly behind the chip. The chip may use a real Chromium-only SVG displacement filter when the runtime proves it is visible and stable; all other browsers and reduced-transparency states use the standard frosted chip. Home-only lifted rules: outlined stack chips, ghost initials, initial squircle fallback, RA monogram fallback, and JetBrains Mono stack chips. The old hanging theme control remains banned; the shell keeps its current header theme icon and mobile tab bar.

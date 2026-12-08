@@ -1,12 +1,13 @@
 // REVIEW: This file is the single source of truth for all visible portfolio copy and links.
 export const site = {
   name: 'Reindel Andrada',
+  monogram: 'RA', // REVIEW: Owner-approved fallback shown until the real portrait exists.
   title: 'Computer Science student',
   location: 'Taguig, Philippines',
   // REVIEW: Draft sentence from the supplied redesign brief; confirm wording before launch.
   sentence: "I'm a computer science student at TUP in Taguig. I build machine learning and app projects, and I'm studying AI security.",
-  portrait: null, // TODO: add /assets/me.jpg when a real portrait exists.
-  portraitAlt: null,
+  portrait: '/assets/me.jpg', // REVIEW: Use the supplied portrait automatically when it exists.
+  portraitAlt: 'Portrait of Reindel Andrada', // REVIEW: Real portrait alt text; the UI keeps the monogram fallback when absent.
   ogImage: null, // TODO: add /assets/og.png when the image exists.
   email: 'reindelandrada@gmail.com',
   availability: null, // TODO: add a true availability sentence when one is supplied.
@@ -45,6 +46,7 @@ export const site = {
     contactCloserTitle: 'Contact',
     opensInNewTab: 'opens in new tab',
     projectFallback: 'Project visual coming soon',
+    portraitFallback: 'Portrait not supplied', // REVIEW: Honest fallback label for the owner-approved monogram.
     allProjects: 'All projects',
     backHome: 'Back to home',
     previousProject: 'Previous project',
@@ -86,7 +88,7 @@ export const projects = [
     status: 'Bootcamp capstone · 2025',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     // TODO: Replace with the dominant colour from the supplied EconoMind icon when it exists.
-    color: '#1E3FAE',
+    color: '#1F4FFF', // REVIEW: Restore the exact owner-reference project colour.
     onColor: '#FFFFFF',
     icon: null, // TODO: /assets/projects/economind/icon.png
     cover: null, // TODO: /assets/projects/economind/cover.png
@@ -117,8 +119,8 @@ export const projects = [
     status: 'Internal testing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     // TODO: Replace with the dominant colour from the supplied Pawi icon when it exists.
-    color: '#B8421F',
-    onColor: '#FFFFFF',
+    color: '#FF5A36', // REVIEW: Restore the exact owner-reference project colour.
+    onColor: '#111111', // REVIEW: Restore the owner-reference dark text colour for this tile.
     icon: null, // TODO: /assets/projects/pawi/icon.png
     cover: null,
     video: null,
@@ -148,8 +150,8 @@ export const projects = [
     status: 'Ongoing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     // TODO: Replace with the dominant colour from the supplied From gesture to text icon when it exists.
-    color: '#0B7A5F',
-    onColor: '#FFFFFF',
+    color: '#0FA37F', // REVIEW: Restore the exact owner-reference project colour.
+    onColor: '#111111', // REVIEW: Restore the owner-reference dark text colour for this tile.
     icon: null, // TODO: /assets/projects/gesture-to-text/icon.png
     cover: null, // TODO: /assets/projects/gesture-to-text/cover.png
     video: null, // TODO: /assets/projects/gesture-to-text/demo.mp4

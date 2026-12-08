@@ -39,4 +39,4 @@ Implementation references: [Tailwind Vite integration](https://tailwindcss.com/d
 
 ## Interaction details
 
-The pull-cord theme button supports clicking, keyboard activation, and dragging downward. Theme preference persists locally and updates map styling without re-fetching tiles. Route views use short Framer Motion transitions with reduced-motion support. Contact includes a copy-email control with success/failure feedback.
+The header theme icon supports clicking and keyboard activation. Theme preference persists locally and updates map styling without re-fetching tiles. Route views use short Framer Motion transitions with reduced-motion support. Contact includes a copy-email control with success/failure feedback.

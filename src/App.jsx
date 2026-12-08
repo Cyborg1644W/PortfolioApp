@@ -131,9 +131,24 @@ function Header({ route, theme, onToggleTheme, navigate }) {
   </>;
 }
 
+function Portrait() {
+  const [available, setAvailable] = useState(null);
+
+  useEffect(() => {
+    const image = new window.Image();
+    image.onload = () => setAvailable(true);
+    image.onerror = () => setAvailable(false);
+    image.src = site.portrait;
+  }, []);
+
+  if (available === true) return <img className="profile-portrait" src={site.portrait} alt={site.portraitAlt} width="112" height="140" fetchPriority="high" />;
+  return <div className="profile-monogram" role="img" aria-label={site.copy.portraitFallback}>{site.monogram}</div>;
+}
+
 function ProjectIcon({ project, size = 'large' }) {
-  if (!project.icon) return null;
-  return <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="56" height="56" loading="eager" />;
+  return project.icon
+    ? <img className={`project-icon project-icon-${size}`} src={project.icon} alt={`${project.title} app icon`} width="64" height="64" loading="eager" />
+    : <span className={`project-icon project-icon-${size} project-icon-fallback`} role="img" aria-label={`${project.title} — ${site.copy.projectFallback}`}>{project.initial}</span>;
 }
 
 function ProjectMedia({ project }) {
@@ -144,7 +159,7 @@ function ProjectMedia({ project }) {
       : null;
   const source = typeof rawSource === 'string' ? { src: rawSource, alt: `${project.title} project visual` } : rawSource;
 
-  if (!source) return null;
+  if (!source) return <span className="project-row-initial" aria-hidden="true">{project.initial}</span>;
 
   const image = <img src={source.src} alt={source.alt} width="640" height="360" loading="eager" />;
   if (project.kind === 'mobile') {
@@ -164,35 +179,17 @@ function ProjectMedia({ project }) {
   return <span className="project-row-media project-row-media-vision" aria-hidden="true">{image}</span>;
 }
 
-function Portrait() {
-  const [available, setAvailable] = useState(null);
-
-  useEffect(() => {
-    if (!site.portrait) return undefined;
-    const image = new window.Image();
-    image.onload = () => setAvailable(true);
-    image.onerror = () => setAvailable(false);
-    image.src = site.portrait;
-  }, []);
-
-  if (site.portrait && available === true) return <img className="profile-portrait" src={site.portrait} alt={site.portraitAlt} width="112" height="140" fetchPriority="high" />;
-  return null;
-}
-
 function ProjectRow({ project, index }) {
-  return <a className={`home-project-row home-project-row-${project.slug}${project.icon ? ' has-project-icon' : ''}`} href={`#/${project.slug}`} style={{ color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
-    {project.icon && <ProjectIcon project={project} size="row" />}
+  return <a className={`home-project-row home-project-row-${project.slug}`} href={`#/${project.slug}`} style={{ backgroundColor: project.color, color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
+    <ProjectIcon project={project} size="row" />
     <span className="project-row-copy">
       <strong>{project.title}</strong>
       <small className="project-context">{project.context}</small>
-      <span className="project-one-liner">{project.oneLiner}</span>
-      <span className="project-stack-line">{project.stack.join(' · ')}</span>
+      <span>{project.oneLiner}</span>
+      <span className="chip-row">{project.stack.slice(0, 3).map((tech) => <span className="chip" key={tech}>{tech}</span>)}</span>
     </span>
     <ProjectMedia project={project} />
-    <span className="row-arrow" aria-hidden="true">
-      <span className="row-arrow-label">{site.copy.viewProject}</span>
-      <ArrowUpRight size={22} />
-    </span>
+    <span className="row-arrow" aria-hidden="true"><span className="row-arrow-label">{site.copy.viewProject}</span><ArrowUpRight size={22} /></span>
   </a>;
 }
 
@@ -201,17 +198,20 @@ function HomeView({ navigate }) {
     <div className="home-first-screen">
       <div className="container home-layout">
         <div className="home-identity">
-          <div className="profile-line"><Portrait /><span>{site.location}{site.availability ? ` · ${site.availability}` : ''}</span></div>
-          <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
-          <p className="home-sentence">{site.sentence}</p>
-          <div className="home-actions">
-            <button className="button button-primary" type="button" onClick={() => navigate({ type: 'contact' })}>{site.copy.getInTouch} <ArrowRight size={18} aria-hidden="true" /></button>
+          <div className="home-identity-content">
+            <div className="profile-line"><Portrait /></div>
+            <p className="home-identity-eyebrow">{site.location}</p>
+            <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
+            <p className="home-sentence">{site.sentence}</p>
+            <div className="home-actions">
+              <button className="button button-primary" type="button" onClick={() => navigate({ type: 'contact' })}>{site.copy.getInTouch} <ArrowRight size={18} aria-hidden="true" /></button>
+            </div>
+            <AccountIconRow />
+            <ResumeLink />
           </div>
-          <AccountIconRow />
-          <ResumeLink />
         </div>
         <div className="home-projects" aria-label={site.copy.homeProjectsLabel}>
-          <div className="home-projects-heading"><span>{site.copy.homeTitle}</span></div>
+          <div className="home-projects-heading"><span>{site.copy.homeTitle}</span><span>{projects.length}</span></div>
           {projects.map((project, index) => <ProjectRow key={project.slug} project={project} index={index} />)}
         </div>
       </div>
