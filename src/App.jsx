@@ -164,56 +164,8 @@ function ProjectMedia({ project }) {
   return <span className="project-row-media project-row-media-vision" aria-hidden="true">{image}</span>;
 }
 
-function Portrait() {
-  const [available, setAvailable] = useState(null);
-
-  useEffect(() => {
-    if (!site.portrait) return undefined;
-    const image = new window.Image();
-    image.onload = () => setAvailable(true);
-    image.onerror = () => setAvailable(false);
-    image.src = site.portrait;
-  }, []);
-
-  if (site.portrait && available === true) return <img className="profile-portrait" src={site.portrait} alt={site.portraitAlt} width="112" height="140" fetchPriority="high" />;
-  return null;
-}
-
 function ProjectRow({ project, index }) {
-  const rowRef = useRef(null);
-  const frameRef = useRef(0);
-  const pointerRef = useRef(null);
-
-  useEffect(() => () => window.cancelAnimationFrame(frameRef.current), []);
-
-  const handlePointerMove = (event) => {
-    if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === false || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = rowRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    pointerRef.current = {
-      x: `${((event.clientX - rect.left) / rect.width) * 100}%`,
-      y: `${((event.clientY - rect.top) / rect.height) * 100}%`,
-    };
-    if (frameRef.current) return;
-    frameRef.current = window.requestAnimationFrame(() => {
-      const point = pointerRef.current;
-      if (point && rowRef.current) {
-        rowRef.current.style.setProperty('--mx', point.x);
-        rowRef.current.style.setProperty('--my', point.y);
-      }
-      frameRef.current = 0;
-    });
-  };
-
-  const handlePointerLeave = () => {
-    pointerRef.current = null;
-    if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
-    frameRef.current = 0;
-    rowRef.current?.style.setProperty('--mx', '18%');
-    rowRef.current?.style.setProperty('--my', '0%');
-  };
-
-  return <a ref={rowRef} className={`home-project-row home-project-row-${project.slug}${project.icon ? ' has-project-icon' : ''}`} href={`#/${project.slug}`} onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave} style={{ color: project.onColor, '--project-color': project.color, '--project-color-alt': project.colorAlt, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
+  return <a className={`home-project-row home-project-row-${project.slug}${project.icon ? ' has-project-icon' : ''}`} href={`#/${project.slug}`} style={{ color: project.onColor, '--project-color': project.color, '--project-on-color': project.onColor, '--entry-delay': `${index * 80}ms` }}>
     {project.icon && <ProjectIcon project={project} size="row" />}
     <span className="project-row-copy">
       <small className="project-context">{project.context}</small>
@@ -234,8 +186,8 @@ function HomeView({ navigate }) {
     <div className="home-first-screen">
       <div className="container home-layout">
         <div className="home-identity">
-          <div className="profile-line"><Portrait /><span>{site.location}{site.availability ? ` · ${site.availability}` : ''}</span></div>
           <div className="home-identity-content">
+            <span className="home-identity-eyebrow">{site.location}{site.availability ? ` · ${site.availability}` : ''}</span>
             <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
             <p className="home-sentence">{site.sentence}</p>
             <div className="home-actions">
