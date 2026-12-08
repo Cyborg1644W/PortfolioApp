@@ -86,7 +86,8 @@ export const projects = [
     status: 'Bootcamp capstone · 2025',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     // TODO: Replace with the dominant colour from the supplied EconoMind icon when it exists.
-    color: '#1E3FAE',
+    color: '#284EA7',
+    colorAlt: '#0069B6',
     onColor: '#FFFFFF',
     icon: null, // TODO: /assets/projects/economind/icon.png
     cover: null, // TODO: /assets/projects/economind/cover.png
@@ -117,7 +118,8 @@ export const projects = [
     status: 'Internal testing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     // TODO: Replace with the dominant colour from the supplied Pawi icon when it exists.
-    color: '#B8421F',
+    color: '#993613',
+    colorAlt: '#AE4346',
     onColor: '#FFFFFF',
     icon: null, // TODO: /assets/projects/pawi/icon.png
     cover: null,
@@ -148,7 +150,8 @@ export const projects = [
     status: 'Ongoing',
     // REVIEW: Neutral placeholder until the real icon is supplied; no icon exists in public/assets yet.
     // TODO: Replace with the dominant colour from the supplied From gesture to text icon when it exists.
-    color: '#0B7A5F',
+    color: '#006A48',
+    colorAlt: '#337A44',
     onColor: '#FFFFFF',
     icon: null, // TODO: /assets/projects/gesture-to-text/icon.png
     cover: null, // TODO: /assets/projects/gesture-to-text/cover.png
