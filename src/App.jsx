@@ -235,13 +235,15 @@ function HomeView({ navigate }) {
       <div className="container home-layout">
         <div className="home-identity">
           <div className="profile-line"><Portrait /><span>{site.location}{site.availability ? ` · ${site.availability}` : ''}</span></div>
-          <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
-          <p className="home-sentence">{site.sentence}</p>
-          <div className="home-actions">
-            <button className="button button-primary" type="button" onClick={() => navigate({ type: 'contact' })}>{site.copy.getInTouch} <ArrowRight size={18} aria-hidden="true" /></button>
+          <div className="home-identity-content">
+            <h1 id="view-heading" data-view-heading tabIndex="-1">{site.name}</h1>
+            <p className="home-sentence">{site.sentence}</p>
+            <div className="home-actions">
+              <button className="button button-primary" type="button" onClick={() => navigate({ type: 'contact' })}>{site.copy.getInTouch} <ArrowRight size={18} aria-hidden="true" /></button>
+            </div>
+            <AccountIconRow />
+            <ResumeLink />
           </div>
-          <AccountIconRow />
-          <ResumeLink />
         </div>
         <div className="home-projects" aria-label={site.copy.homeProjectsLabel}>
           <div className="home-projects-heading"><span>{site.copy.homeTitle}</span></div>
