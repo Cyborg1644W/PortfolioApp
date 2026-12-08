@@ -127,3 +127,4 @@ Glass is allowed ONLY on the sticky header, the mobile tab bar and the arrow chi
 4. No monospace is used anywhere, including stack lines. Inter Variable is the only rendered typeface.
 5. The Home identity block is vertically centred in the space between the Selected work row and the bottom of the tile stack; this replaces the name-top alignment rule.
 6. The arrow chip is the only glass surface in page content. When real screenshots exist, revisit refraction as a separate decision.
+7. The specified muted context/stack alpha values did not meet 4.5:1 on the required tile colors, so rendered context and stack text use full `onColor`; hierarchy comes from size and weight.
